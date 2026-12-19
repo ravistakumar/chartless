@@ -52,12 +52,12 @@
     "str-nat-over"
   ],
   "repeat": 1,
-  "started": "2026-12-19T16:23:22Z",
-  "finished": "2026-12-19T16:24:25Z",
+  "started": "2026-12-19T16:24:35Z",
+  "finished": "2026-12-19T16:25:37Z",
   "platform": "darwin/arm64",
   "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-  "antt": "antt 0.0.0 (build src-30cb26e4f61e9d0610518756ac63270f8b8c56279940d90864c727467f299c4d.unidentified-15260-1797697402907448000)",
-  "chartless": "d60714d",
+  "antt": "antt 0.0.0 (build src-30cb26e4f61e9d0610518756ac63270f8b8c56279940d90864c727467f299c4d.unidentified-17129-1797697475991646000)",
+  "chartless": "0fb117e",
   "control": true,
   "note": "every control agent once on every task"
 }

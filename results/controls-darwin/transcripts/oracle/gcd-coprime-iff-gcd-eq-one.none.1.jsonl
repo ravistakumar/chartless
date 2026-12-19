@@ -1,3 +1,3 @@
 {"t":0,"kind":"tool","tool":"Write","path":"$TASK/src/Proof.antt"}
-{"t":0.193,"kind":"tool","tool":"Bash","command":"antt check src","exit":0}
-{"t":0.193,"kind":"result","text":"Copied the answer to src/Proof.antt. antt check src exited with status 0."}
+{"t":0.187,"kind":"tool","tool":"Bash","command":"antt check src","exit":0}
+{"t":0.187,"kind":"result","text":"Copied the answer to src/Proof.antt. antt check src exited with status 0."}
