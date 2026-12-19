@@ -1,0 +1,2 @@
+pub length-reverse : {X : Type 0} → X → X
+length-reverse x = x

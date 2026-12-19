@@ -1,0 +1,2 @@
+pub length-append : {X : Type 0} → X → X
+length-append x = x

@@ -1,0 +1,2 @@
+pub le_by_compare : {X : Type 0} → X → X
+le_by_compare x = x

@@ -1,0 +1,2 @@
+pub eq_of_test_bit-eq_of_lt : {X : Type 0} → X → X
+eq_of_test_bit-eq_of_lt x = x

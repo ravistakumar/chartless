@@ -1,0 +1,2 @@
+pub ext_get_or : {X : Type 0} → X → X
+ext_get_or x = x

@@ -1,0 +1,2 @@
+pub isort-sorted : {X : Type 0} → X → X
+isort-sorted x = x

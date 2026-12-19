@@ -1,0 +1,2 @@
+pub set_comm : {X : Type 0} → X → X
+set_comm x = x

@@ -1,0 +1,2 @@
+pub halve-add-halve : {X : Type 0} → X → X
+halve-add-halve x = x

@@ -1,0 +1,2 @@
+pub fib_from-start : {X : Type 0} → X → X
+fib_from-start x = x

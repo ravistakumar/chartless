@@ -1,0 +1,2 @@
+pub of_all_below : {X : Type 0} → X → X
+of_all_below x = x

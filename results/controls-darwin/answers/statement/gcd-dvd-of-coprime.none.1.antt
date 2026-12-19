@@ -1,0 +1,2 @@
+pub dvd_of_Coprime : {X : Type 0} → X → X
+dvd_of_Coprime x = x

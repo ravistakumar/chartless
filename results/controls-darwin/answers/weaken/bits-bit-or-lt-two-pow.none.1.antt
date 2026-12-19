@@ -1,0 +1,2 @@
+pub bit_or-lt-two-pow : {X : Type 0} → X → X
+bit_or-lt-two-pow x = x

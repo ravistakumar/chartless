@@ -1,0 +1,2 @@
+pub get_or-reverse : {X : Type 0} → X → X
+get_or-reverse x = x

@@ -1,0 +1,2 @@
+pub bit_and-bit_or_distrib_left : {X : Type 0} → X → X
+bit_and-bit_or_distrib_left x = x

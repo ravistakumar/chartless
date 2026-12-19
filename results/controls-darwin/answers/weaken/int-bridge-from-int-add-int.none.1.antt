@@ -1,0 +1,2 @@
+pub from_ℤ-+ℤ : {X : Type 0} → X → X
+from_ℤ-+ℤ x = x

@@ -1,0 +1,2 @@
+pub length-eq-zero_iff : {X : Type 0} → X → X
+length-eq-zero_iff x = x

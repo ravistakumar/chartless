@@ -1,0 +1,2 @@
+pub eval-swap : {X : Type 0} → X → X
+eval-swap x = x

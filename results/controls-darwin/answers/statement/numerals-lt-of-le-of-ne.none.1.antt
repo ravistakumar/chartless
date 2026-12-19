@@ -1,0 +1,2 @@
+pub lt_of_le_of_ne : {X : Type 0} → X → X
+lt_of_le_of_ne x = x

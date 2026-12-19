@@ -1,0 +1,2 @@
+pub tri-twice : {X : Type 0} → X → X
+tri-twice x = x

@@ -1,0 +1,2 @@
+pub succ_inj : {X : Type 0} → X → X
+succ_inj x = x

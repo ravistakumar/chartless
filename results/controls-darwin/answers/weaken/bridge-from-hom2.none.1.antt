@@ -1,0 +1,2 @@
+pub from_hom₂ : {X : Type 0} → X → X
+from_hom₂ x = x

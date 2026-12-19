@@ -1,0 +1,2 @@
+pub replicate-append-replicate : {X : Type 0} → X → X
+replicate-append-replicate x = x

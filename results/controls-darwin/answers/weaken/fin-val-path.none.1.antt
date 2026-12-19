@@ -1,0 +1,2 @@
+pub val_path : {X : Type 0} → X → X
+val_path x = x

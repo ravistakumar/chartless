@@ -1,0 +1,2 @@
+pub lt-two-pow_self : {X : Type 0} → X → X
+lt-two-pow_self x = x

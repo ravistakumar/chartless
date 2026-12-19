@@ -1,0 +1,2 @@
+pub below-mono : {X : Type 0} → X → X
+below-mono x = x

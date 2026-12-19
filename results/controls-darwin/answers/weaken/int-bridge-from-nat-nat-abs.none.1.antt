@@ -1,0 +1,2 @@
+pub from_ℕ-nat_abs : {X : Type 0} → X → X
+from_ℕ-nat_abs x = x

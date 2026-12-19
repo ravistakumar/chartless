@@ -1,0 +1,2 @@
+pub gcd-dvd_left : {X : Type 0} → X → X
+gcd-dvd_left x = x

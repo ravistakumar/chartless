@@ -1,0 +1,2 @@
+pub nat_over : {X : Type 0} → X → X
+nat_over x = x

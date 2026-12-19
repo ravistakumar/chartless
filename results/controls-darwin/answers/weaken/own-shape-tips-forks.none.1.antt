@@ -1,0 +1,2 @@
+pub tips-forks : {X : Type 0} → X → X
+tips-forks x = x

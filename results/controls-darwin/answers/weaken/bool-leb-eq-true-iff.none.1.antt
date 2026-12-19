@@ -1,0 +1,2 @@
+pub leb-eq-true_iff : {X : Type 0} → X → X
+leb-eq-true_iff x = x

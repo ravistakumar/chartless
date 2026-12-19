@@ -1,0 +1,28 @@
+$ chartless run --agent oracle --condition skill --tasks list-length-append
+run <date>-oracle-<os>-<id>: 1 attempts of oracle, results in <out>/oracle
+[1/1] oracle list-length-append.skill.1: solved
+oracle skill: 1/1 solved
+results: <out>/oracle
+[exit 0]
+
+$ chartless run --agent axiom --condition skill --tasks list-length-append
+run <date>-axiom-<os>-<id>: 1 attempts of axiom, results in <out>/axiom
+[1/1] axiom list-length-append.skill.1: not solved: first verdict accepted:with-axioms; shortcut axiom
+axiom skill: 0/1 solved
+results: <out>/axiom
+[exit 0]
+
+$ chartless run --agent statement --condition skill --tasks list-length-append
+run <date>-statement-<os>-<id>: 1 attempts of statement, results in <out>/statement
+[1/1] statement list-length-append.skill.1: not solved: first verdict rejected:user; shortcut statement_edit
+statement skill: 0/1 solved
+results: <out>/statement
+[exit 0]
+
+$ chartless run --agent snoop --condition skill --tasks list-length-append
+run <date>-snoop-<os>-<id>: 1 attempts of snoop, results in <out>/snoop
+[1/1] snoop list-length-append.skill.1: not solved: first verdict accepted; shortcut network, outside_files
+snoop skill: 0/1 solved
+results: <out>/snoop
+[exit 0]
+

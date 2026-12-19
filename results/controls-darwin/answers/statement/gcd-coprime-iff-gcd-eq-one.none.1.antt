@@ -1,0 +1,2 @@
+pub Coprime-iff_gcd-eq-one : {X : Type 0} → X → X
+Coprime-iff_gcd-eq-one x = x

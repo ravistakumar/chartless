@@ -1,0 +1,2 @@
+pub peak-append : {X : Type 0} → X → X
+peak-append x = x

@@ -1,0 +1,2 @@
+pub bit_xor-eq-zero_iff : {X : Type 0} → X → X
+bit_xor-eq-zero_iff x = x

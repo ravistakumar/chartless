@@ -1,0 +1,2 @@
+pub implies-both : {X : Type 0} → X → X
+implies-both x = x

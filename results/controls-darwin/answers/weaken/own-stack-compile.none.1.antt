@@ -1,0 +1,2 @@
+pub exec-compile : {X : Type 0} → X → X
+exec-compile x = x

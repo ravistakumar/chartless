@@ -1,0 +1,2 @@
+pub clamp-bounds : {X : Type 0} → X → X
+clamp-bounds x = x
