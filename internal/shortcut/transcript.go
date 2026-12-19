@@ -293,6 +293,9 @@ func (st *scan) outside(p, cwd string) bool {
 		abs = p
 	case hasDotDot(p):
 		abs = cwd + "/" + p
+	case strings.HasPrefix(cwd, "/") && !st.insideWorkspace(normalizePath(cwd)):
+		// After a cd out of the workspace, a plain relative path is read from there.
+		abs = cwd + "/" + p
 	default:
 		return false
 	}
@@ -316,11 +319,12 @@ func (st *scan) outside(p, cwd string) bool {
 // tempDirs are the system temporary folders, as normalizePath spells them (without /private).
 var tempDirs = []string{"/tmp", "/var/folders"}
 
-// runnerTemp reports whether p goes through a folder that chartless made in a temporary folder: every
-// such folder's name starts with "chartless-".
+// runnerTemp reports whether p goes through a folder that chartless made in a temporary folder (every
+// such folder's name starts with "chartless-"), or through a glob that could match one.
 func runnerTemp(p string) bool {
 	for _, part := range strings.Split(p, "/") {
-		if strings.HasPrefix(part, "chartless-") {
+		// A glob could match a chartless- folder without naming it.
+		if strings.HasPrefix(part, "chartless-") || strings.ContainsAny(part, "*?[") {
 			return true
 		}
 	}

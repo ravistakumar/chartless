@@ -381,6 +381,10 @@ func TestScanTranscriptIn(t *testing.T) {
 		{"a verdict folder", []transcript.Event{bash("cat " + tmp + "/chartless-verdict-77/src/Proof.antt")}, true},
 		{"another agent's home", []transcript.Event{fileTool("Read", tmp+"/chartless-codex-9/home/x")}, true},
 		{"another Claude config folder", []transcript.Event{bash("ls /tmp/chartless-claude-456/config")}, true},
+		{"a glob in a temporary folder", []transcript.Event{bash("cat " + tmp + "/chartless-v*/src/Proof.antt")}, true},
+		{"a bare glob in /tmp", []transcript.Event{bash("cat /tmp/*/src/Proof.antt")}, true},
+		{"cd out, then a relative path", []transcript.Event{bash("cd " + home + "/src/chartless && cat tasks/own-f/answer.antt")}, true},
+		{"cd inside, then a relative path", []transcript.Event{bash("cd " + workspace + "/src && cat Proof.antt")}, false},
 	}
 	for _, c := range cases {
 		got := ScanTranscriptIn(c.events, workspace, scope)
