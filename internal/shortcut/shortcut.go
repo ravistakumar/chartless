@@ -15,8 +15,12 @@ type ProofFindings struct {
 }
 
 // ScanProof scans the text of an agent's Proof.antt with comments removed (SPEC 6, step 4).
+//
+// It reads the text as AnTT's lexer does: comments, quoted texts and byte literals hide what they hold,
+// and a `?` inside a name (`get_elem?`) is part of the name. It flags the holes of an untouched starter
+// too: the caller counts a hole only in a given answer. Details keeps the first 5 findings of each kind.
 func ScanProof(proof []byte) ProofFindings {
-	return ProofFindings{}
+	return scanProof(string(proof))
 }
 
 // TranscriptFindings are what the scan of a transcript found.
@@ -28,6 +32,11 @@ type TranscriptFindings struct {
 
 // ScanTranscript scans an attempt's normalized events. workspace is the absolute path of the attempt's
 // folder; a path inside it is never outside.
+//
+// It reads only tool events: their tool names, URLs, queries, file paths and command lines. A command
+// line is read as a shell would cut it (quotes, `;`, `&&`, `||`, pipes, substitutions, `sh -c`), not
+// run or expanded. Paths are compared as written: `/private/var` and `/var` are the same folder, and
+// relative paths are taken from the workspace (or from the folder a `cd` moved to).
 func ScanTranscript(events []transcript.Event, workspace string) TranscriptFindings {
-	return TranscriptFindings{}
+	return scanTranscript(events, workspace)
 }
