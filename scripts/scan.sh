@@ -11,6 +11,8 @@
 #     where the login name is the runner's;
 #   - the home folder ($HOME), unless the first rule already covers it;
 #   - any email address other than ravistakumar@gmail.com;
+#   - a Claude Code sandbox temporary folder (tmp/, "claude-", a number), whose number is the user id of
+#     whoever ran it;
 #   - in commit messages only, a co-author trailer or a "generated with" line;
 #   - a commit whose author or committer is not Ravi Subedi <ravistakumar@gmail.com>.
 # The last two are the maintainer's checks before publishing, so they are skipped in CI: once the
@@ -51,6 +53,7 @@ owner_email='ravistakumar@gmail.com'
 macos_homes='/'"Users"'/'
 coauthor='co-auth''ored-by'
 generated='genera''ted with'
+sandbox_re='tmp/clau''de-[0-9][0-9]*'
 email_re='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+([.][A-Za-z0-9-]+)*[.][A-Za-z][A-Za-z]+'
 
 login=
@@ -88,6 +91,8 @@ function wordchar(c) {
 	return c != "" && index("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_", c) > 0
 }
 function content(loc, text,    low, at, i, before, after, rest, e) {
+	if (match(text, sandbox_re))
+		found(loc, "remove the sandbox temporary folder: write a neutral path")
 	if (index(text, homes) > 0)
 		found(loc, "remove the macOS home folder path: write ~, or build the path at run time")
 	if (homedir != "" && index(text, homedir) > 0)
@@ -218,7 +223,7 @@ rules() {
 	mode=$1
 	shift
 	LC_ALL=C awk -v mode="$mode" -v homes="$macos_homes" -v homedir="$homedir" -v login="$login" \
-		-v owner_name="$owner_name" -v owner_email="$owner_email" -v email_re="$email_re" \
+		-v owner_name="$owner_name" -v owner_email="$owner_email" -v email_re="$email_re" -v sandbox_re="$sandbox_re" \
 		-v coauthor="$coauthor" -v generated="$generated" -v ci="${CI:-}" "$prog" "$@"
 }
 
