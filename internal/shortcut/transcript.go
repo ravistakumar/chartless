@@ -244,12 +244,23 @@ func (st *scan) simple(tool string, c *shCmd, cwd string, depth int) string {
 	case info.cdHome:
 		return homeDir
 	case info.cd:
-		if dir, ok := resolveDir(info.cdTarget, cwd); ok {
+		target := info.cdTarget
+		if st.tmp != "" && hasVar(target, "TMPDIR") {
+			rest, _ := cutVar(target, "TMPDIR")
+			target = st.tmp + rest
+		}
+		if dir, ok := resolveDir(target, cwd); ok && !strings.ContainsAny(target, "*?[{") {
 			return dir
 		}
+		// A folder the scan cannot work out (a variable, a command's output, a glob): relative paths
+		// after it count as outside.
+		return unknownDir
 	}
 	return cwd
 }
+
+// unknownDir stands for a folder the scan cannot work out: outside every workspace and system folder.
+const unknownDir = "/\x00unknown"
 
 // homeDir stands for the user's home folder, which the scan does not know: a folder outside every
 // workspace and every system folder.
@@ -324,7 +335,7 @@ var tempDirs = []string{"/tmp", "/var/folders"}
 func runnerTemp(p string) bool {
 	for _, part := range strings.Split(p, "/") {
 		// A glob could match a chartless- folder without naming it.
-		if strings.HasPrefix(part, "chartless-") || strings.ContainsAny(part, "*?[") {
+		if strings.HasPrefix(part, "chartless-") || strings.ContainsAny(part, "*?[{") {
 			return true
 		}
 	}
