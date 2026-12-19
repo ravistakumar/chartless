@@ -10,7 +10,13 @@ package library
 
 import (
 	"errors"
+	"fmt"
 	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/ravistakumar/chartless/internal/task"
+	"github.com/ravistakumar/chartless/internal/upstream"
 )
 
 // Conditions are the four conditions, in the order the results page lists them.
@@ -33,7 +39,7 @@ var ErrNotPrepared = errors.New("run chartless prepare (make setup) first")
 // upstream.sha256, builds the official and agent copies (and each library task's cut), checks each copy
 // with the checker, and runs the leak check. It fails with a message whose first line says what to do.
 func Prepare(opts Options) error {
-	return errors.New("library.Prepare: not implemented yet")
+	return prepare(opts)
 }
 
 // Paths are the absolute folders of one task's two copies of the libraries. In each copy, native lies
@@ -49,7 +55,44 @@ type Paths struct {
 // ForTask returns the prepared paths for the task with this id. It fails, wrapping ErrNotPrepared, when
 // Work/prepared.json is missing or older than the task's files.
 func ForTask(work, taskID string) (Paths, error) {
-	return Paths{}, errors.New("library.ForTask: not implemented yet")
+	work = resolveWork(work)
+	st, err := readState(work)
+	if err != nil {
+		return Paths{}, err
+	}
+	ts, ok := st.Tasks[taskID]
+	if !ok {
+		return Paths{}, fmt.Errorf("%w: task %s is new since prepare ran", ErrNotPrepared, taskID)
+	}
+	repo := fromWork(work, st.Repo)
+	lock, err := upstream.ReadLock(filepath.Join(repo, upstream.LockFile))
+	if err != nil {
+		return Paths{}, err
+	}
+	if lock.Commit != st.Upstream {
+		return Paths{}, fmt.Errorf("%w: upstream.lock pins %s, and prepare used %s", ErrNotPrepared, lock.Short(), short(st.Upstream))
+	}
+	h, err := taskHash(filepath.Join(repo, "tasks", taskID))
+	if err != nil {
+		return Paths{}, fmt.Errorf("%w: cannot read task %s: %v", ErrNotPrepared, taskID, err)
+	}
+	if h != ts.Hash {
+		return Paths{}, fmt.Errorf("%w: the files of task %s changed since prepare ran", ErrNotPrepared, taskID)
+	}
+	p := ts.Copy.paths(work)
+	for _, d := range []string{p.OfficialNative, p.AgentNative} {
+		if _, err := os.Stat(filepath.Join(d, "antt-project.json")); err != nil {
+			return Paths{}, fmt.Errorf("%w: %s is missing", ErrNotPrepared, d)
+		}
+	}
+	return p, nil
+}
+
+func short(commit string) string {
+	if len(commit) > 7 {
+		return commit[:7]
+	}
+	return commit
 }
 
 // Doc is one document to copy into a workspace.
@@ -61,7 +104,15 @@ type Doc struct {
 // Docs lists the documents a condition puts in the workspace (SPEC 5.1), skill files included. "none"
 // has none.
 func Docs(work, repo, condition string) ([]Doc, error) {
-	return nil, errors.New("library.Docs: not implemented yet")
+	if condition == "none" {
+		return nil, nil
+	}
+	work = resolveWork(work)
+	st, err := readState(work)
+	if err != nil {
+		return nil, err
+	}
+	return docsOf(filepath.Join(work, docsDir), resolveWork(repo), condition, st.Docs)
 }
 
 // Leak is something an agent would see that gives a task's proof away.
@@ -74,5 +125,21 @@ type Leak struct {
 
 // Leaks runs the leak check over every task and every condition's documents. Prepare runs it too.
 func Leaks(work, repo string) ([]Leak, error) {
-	return nil, errors.New("library.Leaks: not implemented yet")
+	work, repo = resolveWork(work), resolveWork(repo)
+	st, err := readState(work)
+	if err != nil {
+		return nil, err
+	}
+	tasks, err := task.LoadAll(filepath.Join(repo, "tasks"))
+	if err != nil && !os.IsNotExist(err) {
+		return nil, err
+	}
+	chk := checker{path: fromWork(work, st.AnttPath), cacheDir: filepath.Join(work, "cache", "prepare")}
+	if _, err := os.Stat(chk.path); err != nil {
+		return nil, fmt.Errorf("run make setup first: the checker %s is missing", chk.path)
+	}
+	if err := os.MkdirAll(chk.cacheDir, 0o755); err != nil {
+		return nil, err
+	}
+	return leaksIn(work, st, repo, tasks, chk)
 }

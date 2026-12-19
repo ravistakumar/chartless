@@ -1,0 +1,5 @@
+# The AnTT sources that chartless builds on: scripts/setup.sh fetches them into work/upstream, and
+# chartless prepare checks the files it uses against upstream.sha256.
+url https://github.com/anthropics/rattle
+commit 3237c1496bb7566637d2bacf51c67d8c984d4e56
+toolchain nightly-2026-08-15
