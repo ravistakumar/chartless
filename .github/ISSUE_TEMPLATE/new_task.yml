@@ -1,0 +1,59 @@
+name: New task
+description: Propose a statement for agents to prove in AnTT.
+labels: [new-task]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A task needs a statement that shows whether an agent has learned AnTT, and a known answer that AnTT
+        accepts. If you can, open a pull request with the task instead (CONTRIBUTING.md, "Adding a task").
+        Please do not paste a proof of a library lemma here: proposals are public, and a task whose answer is
+        easy to find measures little.
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Kind
+      options:
+        - "Library: a lemma of AnTT's native library"
+        - "Own: a statement of my own"
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: The statement
+      description: For a library task, the lemma's name and its file under `antt/lib/native/src/`. For an own task, the statement in AnTT, with any definitions it needs.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it tests
+      description: What an agent must learn about AnTT to prove it (induction, path algebra, a tactic, unfolding, and so on), and how hard you think it is.
+    validations:
+      required: true
+  - type: textarea
+    id: leaks
+    attributes:
+      label: Where its answer could be found
+      description: What you searched to make sure the answer, or an equivalent statement, is not in the library an agent sees, AnTT's skill or its documents.
+    validations:
+      required: true
+  - type: dropdown
+    id: answer
+    attributes:
+      label: Do you have an answer that AnTT accepts?
+      options:
+        - "Yes, checked with make tasks-check"
+        - "Yes, checked by hand with antt check"
+        - "No, not yet"
+    validations:
+      required: true
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Can you open the pull request?
+      options:
+        - "Yes, with make lint-tasks, make tasks-check and make controls passing"
+        - "No, please write the task"

@@ -1,0 +1,63 @@
+name: Bug report
+description: The runner, a task, the scores or the docs are wrong, or a command did something it should not.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. If this is a security problem, or a way to be scored solved without a proof,
+        stop here and report it privately instead (see SECURITY.md).
+
+        Output and transcripts can hold paths, tokens and other private text. Remove them before you paste.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What it is about
+      options:
+        - "The runner (a chartless command)"
+        - "A task (its statement, its starter or its known answer)"
+        - "The verdict, the scans or the scores"
+        - "make setup"
+        - "An adapter for a real agent"
+        - "The docs"
+        - "Something else (say below)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead. For a task, its id.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest set of commands that shows it.
+      placeholder: |
+        1. make setup
+        2. bin/chartless run --agent oracle --condition none --tasks list-length-append
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What chartless printed, on stdout and stderr, and its exit status (`echo $?`).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: chartless version or commit
+      description: The output of `bin/chartless version`, or the commit you built.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: System
+      description: The operating system, its version and the CPU (for example macOS on Apple silicon, or Ubuntu 24.04 on x86-64), and the agent and its version if a real agent is involved.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ravistakumar/chartless/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue, and also a way to be scored solved without a proof. See SECURITY.md.
+  - name: Read how a task is made
+    url: https://github.com/ravistakumar/chartless/blob/main/docs/tasks.md
+    about: The files of a task, and how one is checked, before you propose one.

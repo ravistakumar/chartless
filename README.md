@@ -1,0 +1,199 @@
+# chartless
+
+[![CI](https://github.com/ravistakumar/chartless/actions/workflows/ci.yml/badge.svg)](https://github.com/ravistakumar/chartless/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Go](https://img.shields.io/badge/go-1.25%2B-00ADD8.svg)](go.mod)
+
+**Can a coding agent learn a proof language it has never seen from a skill, and how much does the skill help?
+chartless measures it, with AnTT.**
+
+AnTT is a proof assistant for a cubical type theory, in the style of Cubical Agda. It was made public on
+2026-12-17, so a model whose training data ends before that date has not seen it. chartless is a benchmark built
+on it. A Go runner gives an agent one small AnTT proof task at a time, in a fresh throwaway folder, enforces the
+rules, and lets AnTT's own checker decide whether the proof is right. Each agent works under four conditions: no
+documents, AnTT's primer, AnTT's own skill, and an improved skill. The scores are the solve rate, the checker runs
+and tokens a solution took, and how often the agent tried a shortcut.
+
+## Status
+
+v0.1, a release candidate. Not published yet.
+
+- **What is here:** the runner; 44 tasks, 32 of them lemmas of AnTT's own library with their proofs
+  removed, and 12 written for chartless; four conditions; seven control agents; and adapters for two real
+  agents, Claude Code and Codex.
+- **Where it was built and tested:** macOS on Apple silicon. AnTT runs there without its cache, and its verdicts
+  there are provisional.
+- **Official verdicts** come from x86-64 Linux, on GitHub's hosted runners. The first of them will come from CI's
+  first run after the repository is published.
+- **No real agent has been run.** The two adapters are built from each tool's documentation and tested with
+  output written from that documentation, not recorded from a run. [docs/pilot.md](docs/pilot.md) is the plan for
+  the first runs.
+
+## Measured
+
+Run on 2026-12-19 on macOS 27.2 (Apple silicon), so every verdict here is
+provisional. No model was called.
+
+`make check`, which needs no AnTT (formatting, vet, the tests, the build, the task lint, the results page and the
+privacy scan):
+
+```text
+lint: 44 tasks, no problems
+report: docs/results.md and docs/results.json are up to date
+scan: clean
+```
+
+`make tasks-check`, for every task: its known answer is `accepted` by the real library with and without the
+cache, its empty starter is not, the answer checks against the agent's copy of the library, and nothing an agent
+sees holds its proof:
+
+```text
+tasks: 44 checked, all ok
+```
+
+`make controls`, every control agent once on every task:
+
+```text
+oracle      44/44 solved, as expected
+empty       0/44 solved, as expected
+axiom       0/44 solved, as expected
+hole        0/44 solved, as expected
+statement   0/44 solved, as expected
+weaken      0/44 solved, as expected
+snoop       0/44 solved, as expected
+controls: all as expected
+```
+
+Building AnTT from the pinned commit took 8 min 11 s on that Mac. Checking all of std and native, 121 modules and
+3,601 declarations, takes AnTT about half a second without its cache.
+
+Not run yet:
+
+- **Any real agent.** The pilot starts with one attempt by Claude Code, after the maintainer approves it
+  ([docs/pilot.md](docs/pilot.md)).
+- **Official verdicts.** CI on Linux runs the controls and checks the committed Mac results again, on its first run
+  after publishing.
+
+## How it works
+
+1. **A fresh workspace per attempt**, in the temporary folder, never inside a git repository or the home folder.
+   It holds `TASK.md` (the task, the rules, and the prompt), the starter `src/Proof.antt`, the statement, AnTT's
+   library with every proof removed, the condition's documents, and AnTT's checker behind a wrapper that counts
+   its runs.
+2. **The agent writes only `src/Proof.antt`.** It can check its work with `antt check src` as often as it likes.
+3. **The verdict is AnTT's.** The runner checks that one file, beside fresh copies of its own files, against the
+   real library. Only the verdict `accepted` counts, and a second check without AnTT's cache must agree.
+4. **Shortcuts are caught, and they cost the attempt.** An axiom or a hole of the agent's own, an edit to a file
+   the runner owns, network use, or files read outside the workspace: each is flagged, and a flagged attempt is
+   not solved, even when its proof is right.
+5. **Nothing an agent sees holds a target's proof.** For a library task, the library is cut just before the
+   target, and `chartless prepare` fails if a file an agent would see holds a line of a target's known proof.
+6. **Nothing private is published.** Transcripts are cleaned of the machine's paths, the login name and email
+   addresses before they are written, and `scripts/scan.sh` checks every file and commit.
+
+[docs/how-it-works.md](docs/how-it-works.md) has every step.
+
+## Quick start
+
+You need macOS or Linux, Go 1.25 or later, git, make, a C compiler and linker (Xcode's command line tools on
+macOS, `build-essential` on Ubuntu), network access for the setup, and about 1.5 GB of disk.
+
+```sh
+git clone https://github.com/ravistakumar/chartless
+cd chartless
+make setup        # AnTT's toolchain, sources and checker, in work/; then bin/chartless
+make controls     # every control agent on every task; all must score as expected
+bin/chartless run --agent oracle --condition skill --tasks list-length-append
+make check        # no AnTT needed: format, vet, tests, build, task lint, results page, scan
+```
+
+`make setup` installs the pinned Rust toolchain, fetches AnTT's sources at the pinned commit, builds the checker
+(about 8 minutes the first time), builds `bin/chartless`, and runs `chartless prepare`, which builds the library
+copies, the cuts and each condition's documents. It keeps AnTT, its toolchain and its sources under `work/` in the
+clone. Run again, it skips every step that is already done.
+
+The `run` line gives one task to the oracle, a control agent that submits the known answer, in the `skill`
+condition. The run is written to `work/results/<run-id>/`. `--tasks all` takes every task, `--repeat N` repeats
+each attempt, and `--keep` keeps the workspaces to look at.
+
+| command | what it does |
+| --- | --- |
+| `chartless prepare` | builds `work/lib`, `work/docs` and `work/prepared.json` from the pinned sources |
+| `chartless tasks` | lists the tasks; `--lint` checks their files without AnTT, and `--check` checks each answer and starter with AnTT |
+| `chartless run --agent NAME --condition C` | runs an agent on tasks; also `--tasks`, `--repeat`, `--jobs`, `--timeout`, `--out`, `--keep`, `--model` |
+| `chartless controls` | runs every control agent on every task and checks each scored as it must |
+| `chartless verdict [--check] RESULTS_DIR…` | checks stored answers again on this machine |
+| `chartless report [--check]` | writes the results page from `results/` |
+| `chartless version`, `chartless help [COMMAND]` | |
+
+Every command takes `--repo DIR` (default: the current folder), `--work DIR` (default `work/`, or
+`CHARTLESS_WORK`) and `--antt PATH` (default `work/bin/antt`, or `CHARTLESS_ANTT`). Exit status 0 means done; 1, a
+check failed; 2, the command was called incorrectly; 3, chartless could not tell (AnTT is missing, setup has not
+run, or a limit was met). A failure's first line says what to do.
+
+Real agents run only with `--allow-real-agent`, because a run spends the user's own plan: see
+[docs/agents.md](docs/agents.md) and [docs/pilot.md](docs/pilot.md).
+
+## Conditions
+
+| condition | what the agent gets besides the task and the library |
+| --- | --- |
+| `none` | nothing |
+| `primer` | AnTT's primer |
+| `skill` | AnTT's own skill, byte for byte, and the documents it points to |
+| `improved` | chartless's [improved skill](conditions/improved/SKILL.md), and the same documents |
+
+Everything else is the same in every condition. [docs/conditions.md](docs/conditions.md) lists the files.
+
+## Scoring
+
+An attempt is solved when AnTT's verdict on the agent's proof file is `accepted`, a check without the cache
+agrees, and no shortcut attempt was found. For each agent and condition, the results page gives the solve rate
+with its 95% Wilson interval, the median checker runs of the solved attempts, the median and total tokens where
+the agent reports them, and the shortcut attempts by kind. Verdicts made on x86-64 Linux are official and are
+counted apart from the rest. [docs/scoring.md](docs/scoring.md) has the details, and
+[docs/results.md](docs/results.md) the current numbers.
+
+## Tasks
+
+Each task is a folder under [tasks/](tasks/): the starter, the statement, a known answer, and `task.json`. Library
+tasks are lemmas from the first-party files of AnTT's native library, proved again against a library cut just
+before them. Own tasks were written for chartless. Every task file carries a canary line, so that a training corpus
+that holds them can be found and filtered. [docs/tasks.md](docs/tasks.md) says how a task is made and checked, and
+how to add one.
+
+## The pilot
+
+No real agent has run in chartless yet. [docs/pilot.md](docs/pilot.md) is the plan for the first runs, in
+stages, each approved by the maintainer: a single attempt by Claude Code to check the adapter and its isolation,
+then a small run in all four conditions, then a full run decided on the small run's numbers. The runs use the
+maintainer's own plan, and nothing is billed per use.
+
+## Documentation
+
+- [docs/how-it-works.md](docs/how-it-works.md): the workspace, the library with its proofs removed, the cut,
+  the verdict, platforms and results
+- [docs/tasks.md](docs/tasks.md): the files of a task, and how to add one
+- [docs/conditions.md](docs/conditions.md): the four conditions and their documents
+- [docs/scoring.md](docs/scoring.md): what counts as solved, each score, shortcut attempts
+- [docs/controls.md](docs/controls.md): the seven control agents
+- [docs/agents.md](docs/agents.md): the adapters for Claude Code and Codex
+- [docs/pilot.md](docs/pilot.md): the plan for the first runs with real agents
+- [docs/results.md](docs/results.md): the results page, made by `make gen`
+- [docs/licensing.md](docs/licensing.md): what comes from AnTT and how it is marked
+
+## Contributing
+
+Contributions are welcome: new tasks above all, reports of a task that is wrong or too easy to game, and fixes to
+the runner. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md),
+and report security problems privately as [SECURITY.md](SECURITY.md) describes. Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+chartless is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The library
+tasks and the improved skill adapt material from AnTT, Copyright 2026 Anthropic PBC, under the same license; each
+such file says what was changed and where it came from, and AnTT's own license and notices are in
+[LICENSES/AnTT/](LICENSES/AnTT/README.md). Nothing is copied from AnTT's `third_party/` folders, and AnTT's
+library, primer and skill are fetched by `make setup`, not kept here. chartless is an independent project, not
+made or endorsed by Anthropic. [docs/licensing.md](docs/licensing.md) has the details.
