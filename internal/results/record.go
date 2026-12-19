@@ -2,6 +2,17 @@
 // reads it back.
 package results
 
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+)
+
 // OfficialPlatform is the only platform whose verdicts are official: x86-64 Linux, as on GitHub's
 // ubuntu-latest runners. Verdicts from any other platform are provisional.
 const OfficialPlatform = "linux/amd64"
@@ -126,4 +137,57 @@ type Run struct {
 	Chartless  string   `json:"chartless"`
 	Control    bool     `json:"control"` // true when the agent is a control agent, which calls no model
 	Note       string   `json:"note,omitempty"`
+}
+
+// ReadRun reads a run folder: run.json and attempts.jsonl.
+func ReadRun(dir string) (*Run, []Attempt, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "run.json"))
+	if err != nil {
+		return nil, nil, err
+	}
+	var r Run
+	if err := json.Unmarshal(data, &r); err != nil {
+		return nil, nil, fmt.Errorf("fix or remove %s: %w", filepath.Join(dir, "run.json"), err)
+	}
+	f, err := os.Open(filepath.Join(dir, "attempts.jsonl"))
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+	var out []Attempt
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	line := 0
+	for sc.Scan() {
+		line++
+		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
+			continue
+		}
+		var a Attempt
+		if err := json.Unmarshal(sc.Bytes(), &a); err != nil {
+			return nil, nil, fmt.Errorf("fix or remove %s line %d: %w", filepath.Join(dir, "attempts.jsonl"), line, err)
+		}
+		out = append(out, a)
+	}
+	return &r, out, sc.Err()
+}
+
+// RunDirs returns the run folders under root, sorted: root itself if it holds run.json, else every
+// folder below it that does.
+func RunDirs(root string) ([]string, error) {
+	if _, err := os.Stat(filepath.Join(root, "run.json")); err == nil {
+		return []string{root}, nil
+	}
+	var dirs []string
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && d.Name() == "run.json" {
+			dirs = append(dirs, filepath.Dir(p))
+		}
+		return nil
+	})
+	sort.Strings(dirs)
+	return dirs, err
 }
