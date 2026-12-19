@@ -75,8 +75,11 @@ commits those, and `make gen` then counts them as official.
 ## Known limits to watch
 
 - The transcript scan is strict: a URL anywhere in a command, or a path outside the workspace (the home folder,
-  `/etc`, `/tmp`), flags the attempt, even when it was harmless. Agents get a temporary folder inside their
-  workspace to keep this rare. Stage 1 shows how often it happens.
+  `/etc`, the repository), flags the attempt, even when it was harmless. Temporary folders and the agent's own
+  configuration folder do not count. Stage 1 shows how often an honest attempt is flagged.
+- The scan reads command text, so a determined agent can get past it (a path built at run time, say). The
+  stronger guard for Claude Code is its own read denies on the repository and the work folder; stage 1 checks
+  that they hold.
 - Codex cannot be kept from reading files outside its workspace; only the scan afterwards catches it.
 - The primer's example project (`antt/docs/primer`) mounts the agent's copy of the library, whose lemmas are
   axioms, and its project file does not list the one it uses, so checking that example in a workspace is
