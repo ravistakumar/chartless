@@ -1,2 +1,2 @@
-{"t":0.002,"kind":"tool","tool":"Write","path":"$TASK/src/Proof.antt"}
-{"t":0.002,"kind":"result","text":"Gave peak-append the type {X : Type 0} → X → X, and proved that."}
+{"t":0,"kind":"tool","tool":"Write","path":"$TASK/src/Proof.antt"}
+{"t":0,"kind":"result","text":"Gave peak-append the type {X : Type 0} → X → X, and proved that."}
