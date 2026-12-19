@@ -83,7 +83,10 @@ The transcript scan reads the agent's normalized events:
   folders (`/tmp`, `/var/folders`, and both with `/private` before them); the attempt's `TMPDIR`, which `$TMPDIR`
   in a command stands for; and the agent's own configuration folder, which its adapter names (Claude Code's
   `CLAUDE_CONFIG_DIR`, Codex's `CODEX_HOME` and its moved home folder). The repository, the work folder, the home
-  folder and the attempt folders of every run count as outside wherever they lie, also inside a temporary folder.
+  folder and the attempt folders of every run count as outside wherever they lie, also inside a temporary folder,
+  and so does every other folder that chartless makes in a temporary folder (each one's name starts with
+  `chartless-`: other attempts' verdict folders and other agents' homes), since attempts that run side by side
+  could read each other's proofs there.
 
 **The transcript scan is a static check of what the commands say, not a guard.** It reads command lines as
 text and runs nothing, so an agent that means to get past it can: a path built at run time (`printf`, a

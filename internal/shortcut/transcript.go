@@ -305,13 +305,27 @@ func (st *scan) outside(p, cwd string) bool {
 	case withinAny(abs, st.allowed) || st.tmp != "" && within(abs, st.tmp):
 		return false
 	case st.temp && withinAny(abs, tempDirs):
-		return false
+		// The runner's own folders there (other attempts, verdict folders, other agents' homes) are
+		// outside: with attempts in parallel they can hold another attempt's proof. This attempt's own
+		// folders were allowed above.
+		return runnerTemp(abs)
 	}
 	return !isSystemPath(abs)
 }
 
 // tempDirs are the system temporary folders, as normalizePath spells them (without /private).
 var tempDirs = []string{"/tmp", "/var/folders"}
+
+// runnerTemp reports whether p goes through a folder that chartless made in a temporary folder: every
+// such folder's name starts with "chartless-".
+func runnerTemp(p string) bool {
+	for _, part := range strings.Split(p, "/") {
+		if strings.HasPrefix(part, "chartless-") {
+			return true
+		}
+	}
+	return false
+}
 
 func withinAny(p string, dirs []string) bool {
 	for _, d := range dirs {
