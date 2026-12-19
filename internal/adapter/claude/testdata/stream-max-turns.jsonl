@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","session_id":"6f1c2a7e-0000-4000-8000-000000000003","model":"claude-sonnet-5-5","tools":["Bash"],"mcp_servers":[],"plugins":[]}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_31","name":"Bash","input":{"command":"antt check src"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_31","content":"rejected:user","is_error":true}]}}
+{"type":"result","subtype":"error_max_turns","is_error":true,"session_id":"6f1c2a7e-0000-4000-8000-000000000003","num_turns":60,"usage":{"input_tokens":4000,"output_tokens":900,"cache_creation_input_tokens":1000,"cache_read_input_tokens":30000}}

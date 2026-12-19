@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"6f1c2a7e-0000-4000-8000-000000000004","model":"claude-sonnet-5-5","tools":["Bash"],"mcp_servers":[],"plugins":[]}
+{"type":"result","subtype":"success","is_error":true,"result":"API Error: 429 rate limit reached","session_id":"6f1c2a7e-0000-4000-8000-000000000004","num_turns":1,"usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}

@@ -1,0 +1,7 @@
+{"type":"system","subtype":"init","session_id":"6f1c2a7e-0000-4000-8000-000000000006","model":"claude-sonnet-5-5","tools":[],"mcp_servers":[],"plugins":[]}
+this line is not JSON
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Still here."}]}}
+
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"cut off
+["an","array"]
+{"type":"result","subtype":"success","is_error":false,"result":"done","usage":{"input_tokens":1,"output_tokens":2}}
