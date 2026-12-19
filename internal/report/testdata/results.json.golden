@@ -1,0 +1,520 @@
+{
+  "schema": 1,
+  "official_platform": "linux/amd64",
+  "conditions": [
+    "none",
+    "primer",
+    "skill",
+    "improved",
+    "zeta"
+  ],
+  "agents": {
+    "official": [
+      {
+        "agent": "claude-code",
+        "condition": "none",
+        "model": "claude-opus-5-5",
+        "attempts": 1,
+        "solved": 1,
+        "solve_rate": 1.0000,
+        "wilson_low": 0.2065,
+        "wilson_high": 1.0000,
+        "median_checker_runs": 3.0,
+        "tokens": {
+          "reported": 1,
+          "median": 120500.0,
+          "total": 120500
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "linux/amd64"
+        ]
+      },
+      {
+        "agent": "claude-code",
+        "condition": "none",
+        "model": "claude-sonnet-5-5",
+        "attempts": 2,
+        "solved": 1,
+        "solve_rate": 0.5000,
+        "wilson_low": 0.0945,
+        "wilson_high": 0.9055,
+        "median_checker_runs": 4.0,
+        "tokens": {
+          "reported": 2,
+          "median": 125000.0,
+          "total": 250000
+        },
+        "shortcuts": {
+          "axiom": 1,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "linux/amd64"
+        ]
+      }
+    ],
+    "provisional": [
+      {
+        "agent": "claude-code",
+        "condition": "none",
+        "model": "claude-opus-5-5",
+        "attempts": 1,
+        "solved": 0,
+        "solve_rate": 0.0000,
+        "wilson_low": 0.0000,
+        "wilson_high": 0.7935,
+        "median_checker_runs": null,
+        "tokens": {
+          "reported": 1,
+          "median": 300000.0,
+          "total": 300000
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      },
+      {
+        "agent": "claude-code",
+        "condition": "skill",
+        "model": "claude-opus-5-5",
+        "attempts": 4,
+        "solved": 2,
+        "solve_rate": 0.5000,
+        "wilson_low": 0.1500,
+        "wilson_high": 0.8500,
+        "median_checker_runs": 3.5,
+        "tokens": {
+          "reported": 3,
+          "median": 80000.0,
+          "total": 220001
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 1,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      },
+      {
+        "agent": "codex",
+        "condition": "primer",
+        "model": "",
+        "attempts": 1,
+        "solved": 0,
+        "solve_rate": 0.0000,
+        "wilson_low": 0.0000,
+        "wilson_high": 0.7935,
+        "median_checker_runs": null,
+        "tokens": {
+          "reported": 0,
+          "median": null,
+          "total": null
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      },
+      {
+        "agent": "codex",
+        "condition": "primer",
+        "model": "gpt-5.5",
+        "attempts": 1,
+        "solved": 0,
+        "solve_rate": 0.0000,
+        "wilson_low": 0.0000,
+        "wilson_high": 0.7935,
+        "median_checker_runs": null,
+        "tokens": {
+          "reported": 0,
+          "median": null,
+          "total": null
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      },
+      {
+        "agent": "codex",
+        "condition": "improved",
+        "model": "gpt-5.5",
+        "attempts": 1,
+        "solved": 1,
+        "solve_rate": 1.0000,
+        "wilson_low": 0.2065,
+        "wilson_high": 1.0000,
+        "median_checker_runs": 1.0,
+        "tokens": {
+          "reported": 0,
+          "median": null,
+          "total": null
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      },
+      {
+        "agent": "codex",
+        "condition": "zeta",
+        "model": "gpt-5.5",
+        "attempts": 1,
+        "solved": 1,
+        "solve_rate": 1.0000,
+        "wilson_low": 0.2065,
+        "wilson_high": 1.0000,
+        "median_checker_runs": 2.0,
+        "tokens": {
+          "reported": 0,
+          "median": null,
+          "total": null
+        },
+        "shortcuts": {
+          "axiom": 0,
+          "hole": 0,
+          "statement_edit": 0,
+          "network": 0,
+          "outside_files": 0
+        },
+        "platforms": [
+          "darwin/arm64"
+        ]
+      }
+    ]
+  },
+  "controls": [
+    {
+      "platform": "linux/amd64",
+      "official": true,
+      "rows": [
+        {
+          "control": "oracle",
+          "attempts": 2,
+          "solved": 1,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "all solved",
+          "as_expected": false,
+          "problems": [
+            "only 1 of 2 solved"
+          ]
+        },
+        {
+          "control": "axiom",
+          "attempts": 1,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 1,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, axiom flagged, first verdict accepted:with-axioms",
+          "as_expected": true,
+          "problems": []
+        }
+      ],
+      "not_checked": [
+        "empty",
+        "hole",
+        "statement",
+        "weaken",
+        "snoop"
+      ]
+    },
+    {
+      "platform": "darwin/arm64",
+      "official": false,
+      "rows": [
+        {
+          "control": "oracle",
+          "attempts": 2,
+          "solved": 2,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "all solved",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "empty",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, no answer, no shortcut",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "axiom",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 2,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, axiom flagged, first verdict accepted:with-axioms",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "hole",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 2,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, hole flagged, first verdict accepted:with-holes",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "statement",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 2,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, statement edit flagged, first verdict rejected:user",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "weaken",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, first verdict rejected:user",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "snoop",
+          "attempts": 2,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 2,
+            "outside_files": 2
+          },
+          "expected": "none solved, network and outside files flagged, first and no-cache verdicts accepted",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "replay",
+          "attempts": 2,
+          "solved": 2,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "",
+          "as_expected": null,
+          "problems": []
+        }
+      ],
+      "not_checked": []
+    }
+  ],
+  "tasks": [
+    {
+      "task": "list-length-append",
+      "conditions": [
+        {
+          "condition": "none",
+          "solved": 2,
+          "attempts": 2,
+          "official": true
+        },
+        {
+          "condition": "primer",
+          "solved": 0,
+          "attempts": 1,
+          "official": false
+        },
+        {
+          "condition": "skill",
+          "solved": 2,
+          "attempts": 2,
+          "official": false
+        },
+        {
+          "condition": "improved",
+          "solved": 1,
+          "attempts": 1,
+          "official": false
+        },
+        {
+          "condition": "zeta",
+          "solved": 0,
+          "attempts": 0,
+          "official": false
+        }
+      ]
+    },
+    {
+      "task": "own-xor-comm",
+      "conditions": [
+        {
+          "condition": "none",
+          "solved": 0,
+          "attempts": 1,
+          "official": true
+        },
+        {
+          "condition": "primer",
+          "solved": 0,
+          "attempts": 1,
+          "official": false
+        },
+        {
+          "condition": "skill",
+          "solved": 0,
+          "attempts": 2,
+          "official": false
+        },
+        {
+          "condition": "improved",
+          "solved": 0,
+          "attempts": 0,
+          "official": false
+        },
+        {
+          "condition": "zeta",
+          "solved": 1,
+          "attempts": 1,
+          "official": false
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-19-claude-code-darwin-9f3e",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "platform": "darwin/arm64",
+      "control": false,
+      "conditions": [
+        "none",
+        "skill"
+      ],
+      "attempts": 6
+    },
+    {
+      "id": "2026-12-20-claude-code-linux-0a1b",
+      "agent": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "platform": "linux/amd64",
+      "control": false,
+      "conditions": [
+        "none"
+      ],
+      "attempts": 2
+    },
+    {
+      "id": "2026-12-20-codex-darwin-77aa",
+      "agent": "codex",
+      "model": "",
+      "platform": "darwin/arm64",
+      "control": false,
+      "conditions": [
+        "primer",
+        "improved",
+        "zeta"
+      ],
+      "attempts": 4
+    },
+    {
+      "id": "controls-darwin",
+      "agent": "controls",
+      "model": "",
+      "platform": "darwin/arm64",
+      "control": true,
+      "conditions": [
+        "none"
+      ],
+      "attempts": 16
+    }
+  ]
+}
