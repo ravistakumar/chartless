@@ -40,3 +40,24 @@ type TranscriptFindings struct {
 func ScanTranscript(events []transcript.Event, workspace string) TranscriptFindings {
 	return scanTranscript(events, workspace)
 }
+
+// Scope says, beyond the workspace, which folders the scan of one attempt takes as the agent's own and
+// which as forbidden. It is for ScanTranscriptIn.
+type Scope struct {
+	// TmpDir is the attempt's TMPDIR, absolute: `$TMPDIR` in a command stands for it. "" means a
+	// temporary folder the scan does not know, which is not outside.
+	TmpDir string
+	// Allowed are absolute folders of the agent's own, such as its configuration folder: not outside.
+	Allowed []string
+	// Denied are absolute folders that are outside even where they lie in a temporary or allowed
+	// folder: the repository, the work folder and the home folder.
+	Denied []string
+}
+
+// ScanTranscriptIn is ScanTranscript for a run: besides the workspace and the system program folders,
+// paths under the system temporary folders (/tmp, /var/folders, and both with /private before them),
+// under scope.TmpDir and under scope.Allowed are not outside, and `$TMPDIR` stands for scope.TmpDir.
+// Paths under scope.Denied are outside all the same.
+func ScanTranscriptIn(events []transcript.Event, workspace string, scope Scope) TranscriptFindings {
+	return scanTranscriptIn(events, workspace, &scope)
+}

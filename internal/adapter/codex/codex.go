@@ -123,6 +123,8 @@ func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, 
 		Events:   finishEvents(append(p.events, procEvents(res)...), red),
 		Raw:      red.bytes(res.raw),
 		Model:    red.string(p.model),
+		// CODEX_HOME and the fresh HOME are the agent's own folders.
+		AllowedDirs: []string{l.codexHome, l.home},
 	}, nil
 }
 

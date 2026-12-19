@@ -3,6 +3,7 @@
 package workspace
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +16,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/ravistakumar/chartless/internal/antt"
 	"github.com/ravistakumar/chartless/internal/library"
@@ -66,7 +68,12 @@ type Workspace struct {
 	Prompt   string            // the text of TASK.md, which is also the agent's prompt
 	Env      []string          // the whole environment for the agent's process (SPEC 5)
 	Pristine map[string]string // every runner-owned file (path with '/' → sha256 in hex): all files but the proof
-	Starter  []byte            // the task's starter, as written to src/Proof.antt
+	// Formatted holds, for each runner-owned .antt file under src/ that `antt fmt` would change, the
+	// sha256 of what `antt fmt --stdout` makes of it at build time. Integrity takes those bytes as
+	// unchanged too: formatting a runner-owned file must not cost a correct proof. A file for which fmt
+	// failed or changed nothing has no entry.
+	Formatted map[string]string
+	Starter   []byte // the task's starter, as written to src/Proof.antt
 }
 
 // projectFile is the workspace's antt-project.json.
@@ -205,6 +212,10 @@ func Build(in Input) (ws *Workspace, err error) {
 	if base == nil {
 		base = os.Environ()
 	}
+	formatted := formatOwned(in.Dir, base, pristine)
+	if err := protect(in.Dir, pristine); err != nil {
+		return nil, err
+	}
 	pathVar := filepath.Join(in.Dir, filepath.FromSlash(".antt/bin"))
 	if p := lookup(base, "PATH"); p != "" {
 		pathVar += string(os.PathListSeparator) + p
@@ -215,7 +226,54 @@ func Build(in Input) (ws *Workspace, err error) {
 		"TERM=dumb",
 		"TMPDIR="+filepath.Join(in.Dir, filepath.FromSlash(DirTmp)),
 	)
-	return &Workspace{Dir: in.Dir, Prompt: prompt, Env: env, Pristine: pristine, Starter: starter}, nil
+	return &Workspace{Dir: in.Dir, Prompt: prompt, Env: env, Pristine: pristine, Formatted: formatted, Starter: starter}, nil
+}
+
+// fmtTimeout bounds one `antt fmt --stdout` run at build time.
+const fmtTimeout = 30 * time.Second
+
+// formatOwned runs the workspace's checker as `antt fmt --stdout FILE` from the workspace on each
+// runner-owned .antt file under src/, and returns the sha256 of each output that differs from the file.
+// A run that fails, or gives nothing, adds nothing: then only the pristine bytes count.
+func formatOwned(dir string, base []string, pristine map[string]string) map[string]string {
+	out := map[string]string{}
+	checker := filepath.Join(dir, filepath.FromSlash(FileChecker))
+	env := antt.CheckerEnv(base, filepath.Join(dir, filepath.FromSlash(DirCache)))
+	for _, rel := range sortedKeys(pristine) {
+		if !strings.HasPrefix(rel, "src/") || !strings.HasSuffix(rel, ".antt") {
+			continue
+		}
+		res, err := antt.Exec(context.Background(), antt.Cmd{
+			Path:    checker,
+			Args:    []string{"fmt", "--stdout", rel},
+			Dir:     dir,
+			Env:     env,
+			Timeout: fmtTimeout,
+		})
+		if err != nil || res.TimedOut || res.ExitCode != 0 || len(res.Stdout) == 0 {
+			continue
+		}
+		if sum := SHA256(res.Stdout); sum != pristine[rel] {
+			out[rel] = sum
+		}
+	}
+	return out
+}
+
+// protect makes every runner-owned file read-only: 0444, or 0555 for the wrapper and the checker. The
+// folders stay writable, so that the agent can write src/Proof.antt and the checker its cache. An agent
+// can still change a file's mode; integrity then finds the change.
+func protect(dir string, pristine map[string]string) error {
+	for rel := range pristine {
+		mode := fs.FileMode(0o444)
+		if rel == FileWrapper || rel == FileChecker {
+			mode = 0o555
+		}
+		if err := os.Chmod(filepath.Join(dir, filepath.FromSlash(rel)), mode); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func knownCondition(c string) bool {

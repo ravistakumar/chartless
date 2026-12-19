@@ -84,7 +84,9 @@ func readProof(p string) (data []byte, why string, err error) {
 	return data, "", nil
 }
 
-// integrity compares every pristine file with the workspace (SPEC 6, step 2). A file that changed, is
+// integrity compares every pristine file with the workspace (SPEC 6, step 2). A file whose bytes are
+// the pristine ones, or what `antt fmt` made of them at build time (Workspace.Formatted), is unchanged.
+// A file that changed, is
 // missing, or was replaced by a link, a folder or anything else, is listed; so is a file below a folder
 // that was replaced by a link.
 func (w *Workspace) integrity() ([]string, error) {
@@ -114,7 +116,7 @@ func (w *Workspace) integrity() ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if sum != w.Pristine[rel] {
+		if sum != w.Pristine[rel] && (w.Formatted[rel] == "" || sum != w.Formatted[rel]) {
 			out = append(out, rel+": changed")
 		}
 	}

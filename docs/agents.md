@@ -73,9 +73,10 @@ The MCP list is `{"mcpServers":{}}`. The settings file is:
 }
 ```
 
-When the repository is outside the home folder, the adapter also denies it by its absolute path:
-`Read(//<REPO>/**)` and `Edit(//<REPO>/**)` in `deny`, and `<REPO>` in `denyRead`. Under the home folder, the
-`~` rules already cover it.
+The runner tells every agent the repository and the work folder (where the official library and the results
+are). When either is outside the home folder, the adapter also denies it by its absolute path:
+`Read(//<REPO>/**)` and `Edit(//<REPO>/**)` in `deny`, and `<REPO>` in `denyRead`; the same for `<WORK>`.
+Under the home folder, the `~` rules already cover them. A folder that holds the workspace is never denied.
 
 ### Its environment
 
@@ -99,14 +100,14 @@ runner never builds one there.
 | none of your settings, memory, skills, plugins or MCP servers | the empty configuration folder; `--setting-sources project`; the two `DISABLE` switches; `--strict-mcp-config` with an empty list | Claude Code |
 | no web tools | `--disallowedTools WebFetch WebSearch` takes them out of the agent's tools; the deny rules refuse them too | Claude Code |
 | no network for shell commands | the sandbox, with no allowed domain; `failIfUnavailable` stops the agent rather than run a command unsandboxed; `allowUnsandboxedCommands` is off | the operating system's sandbox (Seatbelt on macOS, bubblewrap on Linux), set up by Claude Code |
-| the file tools read and edit only the workspace | `blockReadsOutsideWorkingDirectories`, the allow rules for `./**` and the deny rules for `~` and the repository | Claude Code's permission checks |
-| shell commands read nothing under the home folder or in the repository | `denyRead` | the sandbox |
+| the file tools read and edit only the workspace | `blockReadsOutsideWorkingDirectories`, the allow rules for `./**` and the deny rules for `~`, the repository and the work folder | Claude Code's permission checks |
+| shell commands read nothing under the home folder, in the repository or in the work folder | `denyRead` | the sandbox |
 | shell commands write only in the workspace | the sandbox's default | the sandbox |
 | no tool waits for an approval | `dontAsk`: a call that would ask is refused | Claude Code |
 | at most `<N>` turns | `--max-turns` | Claude Code |
 
-Only asked for: shell commands may still read files outside the workspace that are neither under the home
-folder nor in the repository, such as `/etc` or other folders in `$TMPDIR`. `TASK.md` asks the agent to work
+Only asked for: shell commands may still read files outside the workspace that are not under the home folder,
+the repository or the work folder, such as `/etc` or other folders in `$TMPDIR`. `TASK.md` asks the agent to work
 offline and in its folder, and the shortcut scan flags every path outside the workspace that the transcript
 shows ([scoring.md](scoring.md#shortcut-attempts)).
 
@@ -195,10 +196,13 @@ does not depend on `HOME`: it comes through `CODEX_HOME`.
 | shell commands write only in the workspace | the `workspace-write` sandbox (Codex may also allow its temporary folders) | the sandbox |
 | no command waits for an approval | `approval_policy=never`: a command the sandbox stops fails at once; the sandbox stays as it is | Codex |
 
-Only asked for: **reads are not confined.** Codex's sandbox lets shell commands read the whole disk, so the agent
-can read files outside the workspace: the repository with the answers, your home folder. `TASK.md` asks it not
-to, and the shortcut scan flags every path outside the workspace that the transcript shows
-([scoring.md](scoring.md#shortcut-attempts)).
+Only asked for: **reads are not confined.** Codex's sandbox lets shell commands read the whole disk, and the
+adapter has no way to stop it, so the agent can read files outside the workspace: the repository with the
+answers, the work folder with the official library, your home folder. The runner tells the adapter the repository
+and the work folder, but Codex has no setting that denies them. `TASK.md` asks the agent not to read outside its
+folder, and the shortcut scan flags the paths outside the workspace that the transcript shows; that scan reads
+command text only, so a determined agent can get past it ([scoring.md](scoring.md#shortcut-attempts)). Treat
+Codex results as resting on the agent keeping to the rules.
 
 ### What the adapter reads from the output
 
@@ -256,8 +260,13 @@ Before the runner gets the raw output and the events, the adapter replaces with 
 
 - the Claude Code sign-in token;
 - anything shaped like a JSON Web Token, or a key of the form `sk-…`;
-- the value of a JSON member named `access_token`, `refresh_token`, `id_token`, `api_key`, `apiKey`,
-  `OPENAI_API_KEY` or `token`, also when that JSON sits, escaped, inside a string of the agent's output.
+- a word of the form `rt_…` with 32 or more letters, digits, `_` or `-` after the prefix, the shape taken for a
+  bare refresh token (to check in the smoke run);
+- the value of a JSON member named `access_token`, `refresh_token`, `id_token`, `account_id`, `api_key`,
+  `apiKey`, `OPENAI_API_KEY` or `token`, also when that JSON sits, escaped, inside a string of the agent's
+  output.
+
+A bare account id is not replaced: it is a UUID, and so is the canary GUID in every task file.
 
 The runner then cleans home folders, the login name and email addresses ([how-it-works.md](how-it-works.md#transcripts)).
 
@@ -302,7 +311,16 @@ them with recorded output, cleaned, once a real run exists.
 13. **No self-update.** The version is the same before and after a run.
 14. **No prompt.** No trust or first-run prompt with the empty configuration folder in `-p` mode.
 15. **Nothing in your home folder.** `~/.claude` and `~/.claude.json` do not change during a run.
-16. **`--restricted`.** Claude Code 2.1.248 and later have it, for evaluation harnesses: it confines the file
+16. **The sandbox's TMPDIR.** Claude Code's shell sandbox may give commands a `TMPDIR` of its own, outside the
+    workspace. Check where it is. The shortcut scan does not count the system's temporary folders as outside,
+    so a command there is not flagged; check that the sandbox does not let it reach a file it would deny
+    elsewhere.
+17. **Saved tool output.** Claude Code may save a long tool output to a file in its configuration folder and
+    read it back. The adapter names that folder to the runner, so the scan does not flag those reads; check
+    that the folder is the empty one the adapter made, and that the raw output holds nothing of your own.
+18. **The deny rules for the repository and the work folder.** A `Read` and a `cat` of a file in each are
+    refused, when they lie outside the home folder.
+19. **`--restricted`.** Claude Code 2.1.248 and later have it, for evaluation harnesses: it confines the file
     tools and loads only the given settings, but may remove `Bash`, which the task needs. Try it once; if it
     keeps `Bash`, it could replace several of the settings above.
 
@@ -340,3 +358,7 @@ them with recorded output, cleaned, once a real run exists.
     within the 10 seconds.
 14. **Nothing in your home folder.** `~/.codex` does not change during a run, and the sign-in folder changes
     only by a refreshed `auth.json`.
+15. **A credential in `raw/`.** Reads are not confined, so the agent can print `auth.json` through the link in
+    `CODEX_HOME`, or any other credential file on the disk. The redaction above catches the shapes it knows.
+    Search the smoke run's `raw/` and `transcripts/` for the sign-in file's values before you publish anything,
+    and add any shape that got through.

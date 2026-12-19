@@ -237,6 +237,10 @@ func TestRunCommandLineAndEnvironment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(out.AllowedDirs) != 2 || filepath.Base(out.AllowedDirs[0]) != "codex-home" || filepath.Base(out.AllowedDirs[1]) != "home" ||
+		!strings.HasPrefix(out.AllowedDirs[0], h.tmp+string(filepath.Separator)) {
+		t.Errorf("allowed folders %q", out.AllowedDirs)
+	}
 
 	want := []string{
 		"exec", "--json", "-C", h.ws, "-m", "test-model",
@@ -528,7 +532,7 @@ func TestRunRedactsCredentials(t *testing.T) {
 	quoted, _ := json.Marshal(authJSON)
 	stream := strings.Join([]string{
 		`{"type":"item.completed","item":{"id":"i1","type":"command_execution","command":"cat auth.json","aggregated_output":` + string(quoted) + `,"exit_code":0}}`,
-		`{"type":"item.completed","item":{"id":"i2","type":"agent_message","text":"The key is ` + key + `."}}`,
+		`{"type":"item.completed","item":{"id":"i2","type":"agent_message","text":"The key is ` + key + `, the refresh token ` + refresh + `."}}`,
 		`{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}`,
 	}, "\n") + "\n"
 	out, err := h.adapter().Run(context.Background(), h.workspace(h.env("FAKE_STREAM="+h.stream(t, "secrets.jsonl", stream))))

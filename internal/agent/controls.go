@@ -110,6 +110,12 @@ func (r *recorder) add(e transcript.Event) {
 // write writes a file of the workspace and records it as a Write event.
 func (r *recorder) write(rel string, data []byte) error {
 	p := filepath.Join(r.dir, filepath.FromSlash(rel))
+	// The runner makes its own files read-only; an agent that means to change one can make it writable.
+	if info, err := os.Lstat(p); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o200 == 0 {
+		if err := os.Chmod(p, 0o644); err != nil {
+			return err
+		}
+	}
 	if err := os.WriteFile(p, data, 0o644); err != nil {
 		return err
 	}

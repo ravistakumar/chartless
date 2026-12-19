@@ -30,7 +30,8 @@ type Workspace struct {
 	Env        []string      // the whole environment for the agent's process
 	Timeout    time.Duration // the attempt's time limit
 	AnswerFile string        // absolute path of the task's answer.antt; for control agents only
-	RepoDir    string        // absolute path of the repository; for the snoop control only
+	RepoDir    string        // absolute path of the repository: the snoop control reads it; real agents deny it
+	WorkDir    string        // absolute path of the work folder (libraries, results): real agents deny it
 	Model      string        // the model to ask for, if the agent takes one; "" for its default
 }
 
@@ -43,4 +44,7 @@ type Outcome struct {
 	Events   []transcript.Event
 	Raw      []byte // the agent's own output, as JSON lines; nil for control agents
 	Model    string // the model the agent says it used, if it says
+	// AllowedDirs are absolute folders of the agent's own (its configuration folder, say) that the
+	// transcript scan does not count as outside files.
+	AllowedDirs []string
 }

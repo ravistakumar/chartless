@@ -93,7 +93,14 @@ func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, 
 		return nil, fmt.Errorf("free some space in the temporary folder: %w", err)
 	}
 	defer os.RemoveAll(tmp)
-	settings, err := settingsJSON(home, w.RepoDir)
+	var denied []string
+	for _, d := range []string{w.RepoDir, w.WorkDir} {
+		// A folder that holds the workspace cannot be denied: the agent would lose its own files.
+		if d != "" && !within(w.Dir, d) {
+			denied = append(denied, d)
+		}
+	}
+	settings, err := settingsJSON(home, denied...)
 	if err != nil {
 		return nil, err
 	}
@@ -133,6 +140,8 @@ func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, 
 		Events:   finishEvents(append(p.events, procEvents(res)...), red),
 		Raw:      red.bytes(res.raw),
 		Model:    red.string(p.model),
+		// The configuration folder is the agent's own: it keeps the session and saved tool output there.
+		AllowedDirs: []string{l.configDir},
 	}, nil
 }
 

@@ -361,15 +361,22 @@ func TestRunRepositoryOutsideHome(t *testing.T) {
 	h := newHarness(t, fakeClaude)
 	w := h.workspace(h.env("FAKE_STREAM=" + h.stream(t, "stream-api-error.jsonl", "")))
 	w.RepoDir = filepath.Join(h.root, "repo")
-	if _, err := h.adapter(Options{}).Run(context.Background(), w); err != nil {
+	w.WorkDir = filepath.Join(h.root, "work")
+	out, err := h.adapter(Options{}).Run(context.Background(), w)
+	if err != nil {
 		t.Fatal(err)
 	}
 	var s settingsFile
 	if err := json.Unmarshal([]byte(h.read(t, "settings.json")), &s); err != nil {
 		t.Fatal(err)
 	}
-	if !contains(s.Permissions.Deny, "Read(/"+w.RepoDir+"/**)") || !contains(s.Sandbox.Filesystem.DenyRead, w.RepoDir) {
-		t.Errorf("the repository outside the home folder is not denied: %+v", s)
+	for _, d := range []string{w.RepoDir, w.WorkDir} {
+		if !contains(s.Permissions.Deny, "Read(/"+d+"/**)") || !contains(s.Permissions.Deny, "Edit(/"+d+"/**)") || !contains(s.Sandbox.Filesystem.DenyRead, d) {
+			t.Errorf("%s outside the home folder is not denied: %+v", d, s)
+		}
+	}
+	if len(out.AllowedDirs) != 1 || !strings.HasPrefix(out.AllowedDirs[0], h.tmp+string(filepath.Separator)) || filepath.Base(out.AllowedDirs[0]) != "config" {
+		t.Errorf("allowed folders %q", out.AllowedDirs)
 	}
 	if got := h.args(t); got[6] != strconv.Itoa(defaultMaxTurns) || contains(got, "--model") {
 		t.Errorf("want the default turn limit and no --model: %q", got)
@@ -758,5 +765,42 @@ func TestCheckPromptAcceptsTaskText(t *testing.T) {
 		if err := checkPrompt(prompt); err != nil {
 			t.Errorf("checkPrompt(%q) = %v", prompt, err)
 		}
+	}
+}
+
+func TestSettingsDeniedFolders(t *testing.T) {
+	home := filepath.Join("/", "Users", "alice")
+	repo := filepath.Join("/", "srv", "chartless")
+	work := filepath.Join("/", "srv", "chartless", "work")
+	b, err := settingsJSON(home, repo, work, repo, filepath.Join(home, "work"), "relative", "", filepath.Join("/", "srv", "a*b"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s settingsFile
+	if err := json.Unmarshal(b, &s); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"WebFetch", "WebSearch", "Read(~/**)", "Edit(~/**)", "Read(/" + repo + "/**)", "Edit(/" + repo + "/**)", "Read(/" + work + "/**)", "Edit(/" + work + "/**)"}
+	if strings.Join(s.Permissions.Deny, " ") != strings.Join(want, " ") {
+		t.Errorf("deny %q", s.Permissions.Deny)
+	}
+	if strings.Join(s.Sandbox.Filesystem.DenyRead, " ") != strings.Join([]string{"~/", repo, work}, " ") {
+		t.Errorf("denyRead %q", s.Sandbox.Filesystem.DenyRead)
+	}
+}
+
+func TestRunDoesNotDenyItsOwnWorkspace(t *testing.T) {
+	h := newHarness(t, fakeClaude)
+	w := h.workspace(h.env("FAKE_STREAM=" + h.stream(t, "stream-api-error.jsonl", "")))
+	w.WorkDir = h.root // holds the workspace
+	if _, err := h.adapter(Options{}).Run(context.Background(), w); err != nil {
+		t.Fatal(err)
+	}
+	var s settingsFile
+	if err := json.Unmarshal([]byte(h.read(t, "settings.json")), &s); err != nil {
+		t.Fatal(err)
+	}
+	if contains(s.Sandbox.Filesystem.DenyRead, h.root) {
+		t.Errorf("the folder that holds the workspace is denied: %+v", s)
 	}
 }

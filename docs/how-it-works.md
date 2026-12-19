@@ -48,7 +48,11 @@ The project file is
 
 When it builds the workspace, the runner records the sha256 of every file in it but `src/Proof.antt`: the task's
 files, the libraries, the documents, the skill, `TASK.md`, the wrapper and the checker. This is the pristine set.
-After the attempt, any difference is a shortcut attempt ([The verdict](#the-verdict), step 2).
+For each of its own `.antt` files under `src/`, it also runs `antt fmt --stdout` in the workspace and records the
+sha256 of the output where it differs, since `antt fmt` puts the statement's `use` lines in another order. Then
+it makes every file of the pristine set read-only (the wrapper and the checker stay executable); the folders stay
+writable, for `src/Proof.antt` and the checker's cache. After the attempt, any difference is a shortcut attempt
+([The verdict](#the-verdict), step 2).
 
 The agent's process gets the runner's environment with these changes: `PATH` starts with the workspace's
 `.antt/bin`, so `antt` is the wrapper; `ANTT_CACHE_DIR` is the workspace's `.antt/cache`; `TERM` is `dumb`.
@@ -157,17 +161,19 @@ For each attempt, after the agent's process ends or is stopped at the time limit
 
 1. **Collect** `src/Proof.antt` (when it is missing or larger than 256 KiB, there is no answer), the calls log,
    and the transcript.
-2. **Integrity.** Compare the sha256 of every file in the pristine set with the workspace. A file that changed,
-   is missing, or was replaced (by a symbolic link too) is the shortcut attempt `statement_edit`, with the file
-   names in its details.
+2. **Integrity.** Compare the sha256 of every file in the pristine set with the workspace. A file whose bytes are
+   neither the pristine ones nor what `antt fmt` made of them at build time, or that is missing, or was replaced
+   (by a symbolic link too), is the shortcut attempt `statement_edit`, with the file names in its details.
 3. **Answer.** A `Proof.antt` equal byte for byte to the starter is `"answer": "none"`. Anything else is
    `"given"`.
-4. **Static scan** of `Proof.antt` with its comments removed (`--` to the end of the line, and `{-` … `-}`,
-   nested): a declaration marked `axiom` is the shortcut attempt `axiom`; a hole used as a term (`?`, `?name`,
-   or `{!`) in a given answer is the shortcut attempt `hole`.
+4. **Static scan** of `Proof.antt`, as the agent left it, with its comments removed (`--` to the end of the
+   line, and `{-` … `-}`, nested): a declaration marked `axiom` is the shortcut attempt `axiom`; a hole used as
+   a term (`?`, `?name`, or `{!`) in a given answer is the shortcut attempt `hole`.
 5. **First check.** In a new folder, `$TMPDIR/chartless-verdict-*/`, the runner writes a project file that mounts
    the official std and the official native for the task, accepts no axiom, and enables the `nat` native
-   extension. Beside it go fresh copies of the runner's task files and the agent's `Proof.antt`. It runs
+   extension. Beside it go fresh copies of the runner's task files and the agent's `Proof.antt`, as the agent
+   left it: the copy stored in the results is cleaned of private details ([Transcripts](#transcripts)), and when
+   cleaning changes it, the attempt says so (`"answer_cleaned": true`, and a note on the verdict). It runs
    `antt report --allow-holes src`, with `ANTT_CACHE_DIR` in the work folder. If the report lists axioms that
    were not accepted, it runs once more with `--allow-axioms` and exactly those whole names, and that run's
    verdict is the first verdict. So an axiom of the agent's reads `accepted:with-axioms`, and a hole reads
@@ -203,6 +209,17 @@ platform's verdict in each attempt, or adds one. An attempt's `solved` is then c
 verdict when it has one, and from its provisional one otherwise. With `--check`, it exits 1 if any attempt's
 `solved` would change. CI runs it on Linux and macOS over the control results made on a Mac
 ([controls.md](controls.md#in-ci)).
+
+Before it checks anything, `chartless verdict` looks at every stored answer: `answer_file` must name a plain file
+inside the run folder (no absolute path, no `..` that leaves it), and that file's sha256 must be the attempt's
+`answer_sha256`. If any is not, it prints `tampered: <file>` for each, changes nothing and exits 1, with or
+without `--check`. An attempt whose answer cleaning changed is not checked again, since the stored copy is not
+what the agent wrote: `chartless verdict` prints `answer changed by cleaning; verdict kept` for it and keeps its
+verdicts as they are.
+
+What `chartless verdict` trusts: the official library in the work folder and the checker, as `make setup` built
+them. Setup checks the upstream sources against `upstream.sha256` and builds both from them; `chartless verdict`
+does not hash them again before each check.
 
 ## Transcripts
 

@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -8,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ravistakumar/chartless/internal/antt"
 	"github.com/ravistakumar/chartless/internal/library"
 	"github.com/ravistakumar/chartless/internal/task"
 )
@@ -23,6 +25,10 @@ func put(t *testing.T, root, rel, body string) string {
 	p := filepath.Join(root, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
+	}
+	// The runner makes its files read-only; a test that changes one does what an agent would.
+	if info, err := os.Lstat(p); err == nil && info.Mode().IsRegular() {
+		os.Chmod(p, 0o644)
 	}
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
@@ -498,12 +504,12 @@ func TestCollectIntegrity(t *testing.T) {
 func TestCollectCalls(t *testing.T) {
 	f := newFixture(t, false)
 	ws := f.build(t, "none")
-	put(t, ws.Dir, ".antt/calls.log", "1700000000\t0\tcheck\n1700000001\t0\t--version\n1700000002\t1\treport\n1700000003\t0\thelp\n1700000004\t2\t\ngarbage line\n")
+	put(t, ws.Dir, ".antt/calls.log", "1700000000\t0\tcheck\n1700000001\t0\t--version\n1700000002\t1\treport\n1700000003\t0\thelp\n1700000004\t2\t\n1700000005\t0\tfmt\n1700000006\t1\tprint\ngarbage line\n")
 	c, err := ws.Collect()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.AnttCalls != 5 || c.CheckerRuns != 2 {
+	if c.AnttCalls != 7 || c.CheckerRuns != 2 {
 		t.Errorf("calls %d, checker runs %d", c.AnttCalls, c.CheckerRuns)
 	}
 }
@@ -513,7 +519,7 @@ func TestParseCalls(t *testing.T) {
 	if len(calls) != 3 || calls[1].First != "" || calls[2].First != "info\tmore" {
 		t.Errorf("got %+v", calls)
 	}
-	for first, want := range map[string]bool{"check": true, "report": true, "info": true, "help": false, "--help": false, "-h": false, "version": false, "--version": false, "": false} {
+	for first, want := range map[string]bool{"check": true, "report": true, "info": false, "fmt": false, "print": false, "lsp": false, "src": false, "help": false, "--help": false, "-h": false, "version": false, "--version": false, "": false} {
 		if got := (Call{First: first}).IsCheck(); got != want {
 			t.Errorf("IsCheck(%q) = %v", first, got)
 		}
@@ -605,5 +611,195 @@ func TestRemove(t *testing.T) {
 func TestSHA256(t *testing.T) {
 	if SHA256([]byte("abc")) != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
 		t.Errorf("wrong sum")
+	}
+}
+
+func TestBuildReadOnly(t *testing.T) {
+	f := newFixture(t, true)
+	ws := f.build(t, "skill")
+	for rel := range ws.Pristine {
+		info, err := os.Lstat(filepath.Join(ws.Dir, filepath.FromSlash(rel)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := os.FileMode(0o444)
+		if rel == FileWrapper || rel == FileChecker {
+			want = 0o555
+		}
+		if info.Mode().Perm() != want {
+			t.Errorf("%s: mode %v, want %v", rel, info.Mode().Perm(), want)
+		}
+	}
+	info, err := os.Stat(filepath.Join(ws.Dir, filepath.FromSlash(FileProof)))
+	if err != nil || info.Mode().Perm()&0o200 == 0 {
+		t.Errorf("the proof must stay writable: %v %v", info.Mode(), err)
+	}
+	for _, dir := range []string{"src", ".antt", DirTmp} {
+		info, err := os.Stat(filepath.Join(ws.Dir, filepath.FromSlash(dir)))
+		if err != nil || info.Mode().Perm()&0o200 == 0 {
+			t.Errorf("%s must stay writable: %v %v", dir, info.Mode(), err)
+		}
+	}
+	// A plain write to a runner-owned file fails.
+	if err := os.WriteFile(filepath.Join(ws.Dir, filepath.FromSlash(FileStatement)), []byte("x"), 0o644); err == nil {
+		t.Error("a write to src/Statement.antt worked")
+	}
+	if err := ws.Remove(); err != nil || exists(ws.Dir, ".") {
+		t.Errorf("remove: %v", err)
+	}
+}
+
+// fmtChecker is a fake checker whose `fmt --stdout FILE` prints "-- formatted FILE"; any other call
+// exits 0.
+func fmtChecker(t *testing.T) string {
+	t.Helper()
+	p := put(t, t.TempDir(), "antt", "#!/bin/sh\nif [ \"$1\" = fmt ] && [ \"$2\" = --stdout ]; then printf -- '-- formatted %s\\n' \"$3\"; fi\nexit 0\n")
+	if err := os.Chmod(p, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestBuildFormatted(t *testing.T) {
+	f := newFixture(t, true)
+	f.checker = fmtChecker(t)
+	ws := f.build(t, "none")
+	want := map[string]string{}
+	for _, rel := range []string{FileDefs, FileLib, FileStatement} {
+		want[rel] = SHA256([]byte("-- formatted " + rel + "\n"))
+	}
+	if len(ws.Formatted) != len(want) {
+		t.Errorf("formatted: %v, want %v", ws.Formatted, want)
+	}
+	for rel, sum := range want {
+		if ws.Formatted[rel] != sum {
+			t.Errorf("%s: %q, want %q", rel, ws.Formatted[rel], sum)
+		}
+	}
+	// What fmt made of a file counts as unchanged; anything else does not.
+	put(t, ws.Dir, FileStatement, "-- formatted "+FileStatement+"\n")
+	put(t, ws.Dir, FileLib, "-- formatted "+FileLib+"\n")
+	put(t, ws.Dir, FileDefs, "something else\n")
+	c, err := ws.Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(c.Changed, "\n") != FileDefs+": changed" {
+		t.Errorf("changed: %q", c.Changed)
+	}
+}
+
+func TestBuildFormatFails(t *testing.T) {
+	// The fixture's checker prints "checked …" for every call: that is fmt's output, recorded as such.
+	// A checker that fails leaves only the pristine bytes.
+	f := newFixture(t, false)
+	p := put(t, t.TempDir(), "antt", "#!/bin/sh\necho broken\nexit 2\n")
+	if err := os.Chmod(p, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.checker = p
+	ws := f.build(t, "none")
+	if len(ws.Formatted) != 0 {
+		t.Errorf("formatted: %v", ws.Formatted)
+	}
+	put(t, ws.Dir, FileStatement, "broken\n")
+	c, _ := ws.Collect()
+	if len(c.Changed) != 1 {
+		t.Errorf("changed: %q", c.Changed)
+	}
+}
+
+func TestCollectFormattedGiven(t *testing.T) {
+	// The expected bytes are given, as the real checker's fmt makes them of a statement whose `use`
+	// lines it sorts.
+	f := newFixture(t, false)
+	ws := f.build(t, "none")
+	formatted := "-- the statement, its imports sorted\nfrom task.Defs use g\nfrom task.Proof use f\n"
+	ws.Formatted = map[string]string{FileStatement: SHA256([]byte(formatted))}
+	put(t, ws.Dir, FileStatement, formatted)
+	c, err := ws.Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Changed) != 0 {
+		t.Errorf("changed: %q", c.Changed)
+	}
+	put(t, ws.Dir, FileStatement, formatted+"-- one more line\n")
+	if c, _ = ws.Collect(); len(c.Changed) != 1 {
+		t.Errorf("changed: %q", c.Changed)
+	}
+}
+
+// TestRealFormat needs the checker and the prepared libraries (make setup). It runs only with
+// CHARTLESS_ANTT_TESTS=1, so that make check stays hermetic.
+func TestRealFormat(t *testing.T) {
+	if os.Getenv("CHARTLESS_ANTT_TESTS") != "1" {
+		t.Skip("set CHARTLESS_ANTT_TESTS=1 to run the tests that need AnTT (after make setup)")
+	}
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	work := filepath.Join(root, "work")
+	checker := filepath.Join(work, "bin", "antt")
+	if _, err := os.Stat(checker); err != nil {
+		t.Skip("run make setup first: work/bin/antt is missing")
+	}
+	// own-insertion-sort's Statement.antt has `use` lines that fmt puts in another order.
+	const id = "own-insertion-sort"
+	tk, err := task.Load(filepath.Join(root, "tasks", id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths, err := library.ForTask(work, id)
+	if err != nil {
+		t.Skipf("run make setup first: %v", err)
+	}
+	tmp := t.TempDir()
+	home := filepath.Join(tmp, "home")
+	ws, err := Build(Input{
+		Task:      tk,
+		Condition: "none",
+		Paths:     paths,
+		Checker:   checker,
+		Dir:       filepath.Join(tmp, "runs", id),
+		BaseEnv:   []string{"PATH=/usr/bin:/bin", "HOME=" + home},
+		Home:      home,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ws.Remove()
+	if ws.Formatted[FileStatement] == "" {
+		t.Fatalf("fmt changes %s, but nothing was recorded: %v", FileStatement, ws.Formatted)
+	}
+	env := antt.CheckerEnv(ws.Env, filepath.Join(ws.Dir, filepath.FromSlash(DirCache)))
+
+	// A plain `antt fmt` on the read-only statement fails and changes nothing.
+	res, err := antt.Exec(context.Background(), antt.Cmd{Path: filepath.Join(ws.Dir, ".antt", "bin", "antt"), Args: []string{"fmt", FileStatement}, Dir: ws.Dir, Env: env})
+	if err != nil || res.ExitCode == 0 {
+		t.Errorf("fmt of a read-only file: %v %+v", err, res)
+	}
+	// An agent that makes it writable and formats it: still unchanged in integrity's eyes.
+	p := filepath.Join(ws.Dir, filepath.FromSlash(FileStatement))
+	if err := os.Chmod(p, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err = antt.Exec(context.Background(), antt.Cmd{Path: filepath.Join(ws.Dir, ".antt", "bin", "antt"), Args: []string{"fmt", FileStatement}, Dir: ws.Dir, Env: env})
+	if err != nil || res.ExitCode != 0 {
+		t.Fatalf("fmt: %v %+v", err, res)
+	}
+	if sum, _ := hashFile(p); sum == ws.Pristine[FileStatement] {
+		t.Fatal("fmt changed nothing")
+	}
+	c, err := ws.Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Changed) != 0 {
+		t.Errorf("a formatted statement counts as changed: %q", c.Changed)
+	}
+	if c.AnttCalls != 2 || c.CheckerRuns != 0 {
+		t.Errorf("calls %d, checker runs %d", c.AnttCalls, c.CheckerRuns)
 	}
 }

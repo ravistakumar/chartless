@@ -5,6 +5,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 out=$(mktemp -d "${TMPDIR:-/tmp}/chartless-demo.XXXXXX")
+out=$(cd "$out" && pwd) # one canonical spelling: $TMPDIR may end in a slash
 trap 'rm -rf "$out"' EXIT
 for agent in oracle axiom statement snoop; do
 	echo "\$ chartless run --agent $agent --condition skill --tasks list-length-append"

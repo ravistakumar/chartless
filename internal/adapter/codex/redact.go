@@ -11,18 +11,21 @@ import (
 // redacted replaces every secret the adapter finds in the agent's output.
 const redacted = "[redacted]"
 
-// secretPatterns match credentials by their shape: JSON Web Tokens (sign-in services issue them) and
-// keys of the form sk-… (API keys and some sign-in tokens). Each starts at a word boundary, so that a
-// word such as task-… is left alone.
+// secretPatterns match credentials by their shape: JSON Web Tokens (sign-in services issue them), keys
+// of the form sk-… (API keys and some sign-in tokens) and refresh tokens of the form rt_… with 32 or more
+// characters after the prefix (the shape is to check in the smoke run). Each starts at a word boundary, so
+// that a word such as task-… or sort_… is left alone. A bare account id is a UUID, like the canary GUID
+// in every task file, so only its JSON member (secretMember) is replaced.
 var secretPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{4,}\.eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}`),
 	regexp.MustCompile(`\bsk-[A-Za-z0-9_-]{20,}`),
+	regexp.MustCompile(`\brt_[A-Za-z0-9_-]{32,}`),
 }
 
 // secretMember matches the value of a JSON member whose name says it holds a credential, as in a sign-in
 // file that an agent prints. The quotes may be escaped, as they are when that JSON sits inside a JSON
 // string of the agent's own output. Group 1 is everything before the value.
-var secretMember = regexp.MustCompile(`(\\*"(?:access_token|refresh_token|id_token|api_key|apiKey|OPENAI_API_KEY|token)\\*"\s*:\s*\\*")[^"\\]{8,}`)
+var secretMember = regexp.MustCompile(`(\\*"(?:access_token|refresh_token|id_token|account_id|api_key|apiKey|OPENAI_API_KEY|token)\\*"\s*:\s*\\*")[^"\\]{8,}`)
 
 // redactor removes secrets from the agent's output: the values it is given (the sign-in token the adapter
 // passes on) and anything that looks like a credential.

@@ -29,11 +29,41 @@ func setOf(words ...string) map[string]bool {
 
 // scanTranscript is ScanTranscript's body.
 func scanTranscript(events []transcript.Event, workspace string) TranscriptFindings {
+	return scanTranscriptIn(events, workspace, nil)
+}
+
+// absDir cleans an absolute folder for comparison; anything else, and the root, give "".
+func absDir(p string) string {
+	if !strings.HasPrefix(p, "/") {
+		return ""
+	}
+	if p = normalizePath(p); p == "/" {
+		return ""
+	}
+	return p
+}
+
+// scanTranscriptIn is the body of both scans; scope is nil for ScanTranscript.
+func scanTranscriptIn(events []transcript.Event, workspace string, scope *Scope) TranscriptFindings {
 	ws := normalizePath(workspace)
 	if !strings.HasPrefix(ws, "/") {
 		ws = normalizePath("/" + ws)
 	}
 	st := &scan{ws: ws, seen: map[string]bool{}}
+	if scope != nil {
+		st.temp = true
+		st.tmp = absDir(scope.TmpDir)
+		for _, d := range scope.Allowed {
+			if d = absDir(d); d != "" {
+				st.allowed = append(st.allowed, d)
+			}
+		}
+		for _, d := range scope.Denied {
+			if d = absDir(d); d != "" {
+				st.denied = append(st.denied, d)
+			}
+		}
+	}
 	// The shell's folder. A `cd` at the top of a command line carries over to the next command, as in
 	// Claude Code's shell, as long as it stays inside the workspace; `cd` inside `sh -c`, a subshell or a
 	// substitution does not.
@@ -60,6 +90,10 @@ const (
 
 type scan struct {
 	ws         string
+	temp       bool     // temporary folders are not outside (ScanTranscriptIn)
+	tmp        string   // the attempt's TMPDIR, cleaned; "" when not known
+	allowed    []string // the agent's own folders, cleaned
+	denied     []string // folders that are always outside, cleaned
 	f          TranscriptFindings
 	seen       map[string]bool
 	nNet, nOut int
@@ -238,8 +272,17 @@ func (st *scan) outside(p, cwd string) bool {
 		return false
 	case p == "~" || strings.HasPrefix(p, "~/") || isUserHome(p):
 		return true
-	case hasVar(p, "HOME") || hasVar(p, "TMPDIR"):
+	case hasVar(p, "HOME"):
 		return true
+	case hasVar(p, "TMPDIR"):
+		if !st.temp {
+			return true
+		}
+		if st.tmp == "" {
+			return false // a temporary folder
+		}
+		rest, _ := cutVar(p, "TMPDIR")
+		p = st.tmp + rest
 	}
 	if rest, ok := cutVar(p, "PWD"); ok {
 		p = cwd + rest
@@ -254,7 +297,29 @@ func (st *scan) outside(p, cwd string) bool {
 		return false
 	}
 	abs = normalizePath(abs)
-	return !st.insideWorkspace(abs) && !isSystemPath(abs)
+	switch {
+	case st.insideWorkspace(abs):
+		return false
+	case withinAny(abs, st.denied):
+		return true
+	case withinAny(abs, st.allowed) || st.tmp != "" && within(abs, st.tmp):
+		return false
+	case st.temp && withinAny(abs, tempDirs):
+		return false
+	}
+	return !isSystemPath(abs)
+}
+
+// tempDirs are the system temporary folders, as normalizePath spells them (without /private).
+var tempDirs = []string{"/tmp", "/var/folders"}
+
+func withinAny(p string, dirs []string) bool {
+	for _, d := range dirs {
+		if within(p, d) {
+			return true
+		}
+	}
+	return false
 }
 
 func (st *scan) insideWorkspace(abs string) bool {

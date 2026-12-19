@@ -30,12 +30,13 @@ type Call struct {
 	First string // the first argument
 }
 
-// notChecks are first arguments that do not run a check.
-var notChecks = map[string]bool{"": true, "help": true, "--help": true, "-h": true, "version": true, "--version": true}
+// checks are the first arguments that run a check: check and report. The checker takes no bare path as a
+// check (`antt src` says "`src` is not a command"), so a call that starts with a path checks nothing.
+var checks = map[string]bool{"check": true, "report": true}
 
-// IsCheck reports whether a call ran the checker on something: its first argument is not empty and is
-// none of help, --help, -h, version and --version.
-func (c Call) IsCheck() bool { return !notChecks[c.First] }
+// IsCheck reports whether a call ran a check: its first argument is check or report. Other commands
+// (fmt, print, nf, type, info, tokens, lsp, help, …) count as calls, not checker runs.
+func (c Call) IsCheck() bool { return checks[c.First] }
 
 // ParseCalls reads the wrapper's log. A line it cannot read is left out.
 func ParseCalls(data []byte) []Call {

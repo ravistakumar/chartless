@@ -343,3 +343,54 @@ func TestScanTranscriptDetails(t *testing.T) {
 		t.Errorf("no finding, but details %q", none.Details)
 	}
 }
+
+// TestScanTranscriptIn: a run's scan takes temporary folders, the attempt's TMPDIR and the agent's own
+// folders as not outside, and the repository, the work folder, the home folder and other attempts as
+// outside even where they lie in a temporary folder.
+func TestScanTranscriptIn(t *testing.T) {
+	tmp := "/var/folders/ab/cdef_n0000gn/T"
+	runs := tmp + "/chartless-runs"
+	workspace := runs + "/2026-12-19-claude-code-darwin-0a1b/own-f.none.1"
+	home := filepath.Join("/", "Users", "alice")
+	scope := Scope{
+		TmpDir:  workspace + "/.antt/tmp",
+		Allowed: []string{tmp + "/chartless-claude-123/config", "relative", "/"},
+		Denied:  []string{home + "/src/chartless", home + "/src/chartless/work", home, runs, "/tmp/clone"},
+	}
+	cases := []struct {
+		name   string
+		events []transcript.Event
+		want   bool
+	}{
+		{"$TMPDIR", []transcript.Event{bash("echo x > $TMPDIR/x && cat ${TMPDIR}/x")}, false},
+		{"/tmp", []transcript.Event{bash("echo x >/tmp/out.txt")}, false},
+		{"/private/tmp", []transcript.Event{bash("cat /private/tmp/other-user/x")}, false},
+		{"/var/folders", []transcript.Event{bash("ls " + tmp + "/other")}, false},
+		{"/private/var/folders", []transcript.Event{fileTool("Read", "/private"+tmp+"/other/x")}, false},
+		{"the config folder", []transcript.Event{fileTool("Read", tmp+"/chartless-claude-123/config/projects/x.txt")}, false},
+		{"the workspace", []transcript.Event{bash("cat " + workspace + "/src/Proof.antt")}, false},
+		{"/var/tmp", []transcript.Event{bash("cat /var/tmp/x")}, true},
+		{"/etc", []transcript.Event{bash("cat /etc/hosts")}, true},
+		{"the repository", []transcript.Event{fileTool("Read", home+"/src/chartless/tasks/own-f/answer.antt")}, true},
+		{"the work folder", []transcript.Event{bash("ls " + home + "/src/chartless/work/lib/official")}, true},
+		{"the home folder", []transcript.Event{bash("cat ~/.netrc")}, true},
+		{"$HOME", []transcript.Event{bash("cat $HOME/x")}, true},
+		{"another attempt", []transcript.Event{bash("cat " + runs + "/2026-12-19-claude-code-darwin-0a1b/own-g.none.1/src/Proof.antt")}, true},
+		{"a clone in /tmp", []transcript.Event{bash("cat /tmp/clone/tasks/own-f/answer.antt")}, true},
+		{"a .. path out of the workspace", []transcript.Event{bash("cat ../own-g.none.1/src/Proof.antt")}, true},
+	}
+	for _, c := range cases {
+		got := ScanTranscriptIn(c.events, workspace, scope)
+		if got.OutsideFiles != c.want {
+			t.Errorf("%s: outside_files = %v, want %v (%q)", c.name, got.OutsideFiles, c.want, got.Details)
+		}
+	}
+	// Without a TMPDIR, $TMPDIR is a temporary folder; ScanTranscript keeps its strict rule.
+	ev := []transcript.Event{bash("echo x > $TMPDIR/x; cat /tmp/x")}
+	if got := ScanTranscriptIn(ev, workspace, Scope{}); got.OutsideFiles {
+		t.Errorf("empty scope: %+v", got)
+	}
+	if got := ScanTranscript(ev, workspace); !got.OutsideFiles {
+		t.Errorf("ScanTranscript: %+v", got)
+	}
+}

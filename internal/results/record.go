@@ -76,6 +76,9 @@ func (v Verdict) Accepted() bool {
 }
 
 // Attempt is one agent's attempt at one task in one condition: a line of attempts.jsonl.
+//
+// AnswerCleaned is true when cleaning private details changed the stored answer: the verdicts were made
+// of the answer before cleaning, and chartless verdict keeps them rather than check the stored copy.
 type Attempt struct {
 	Run            string    `json:"run"`
 	Task           string    `json:"task"`
@@ -88,7 +91,8 @@ type Attempt struct {
 	TimedOut       bool      `json:"timed_out"`
 	Answer         string    `json:"answer"` // "none" or "given"
 	AnswerSHA256   string    `json:"answer_sha256,omitempty"`
-	AnswerFile     string    `json:"answer_file,omitempty"` // relative to the run folder
+	AnswerFile     string    `json:"answer_file,omitempty"`    // relative to the run folder
+	AnswerCleaned  bool      `json:"answer_cleaned,omitempty"` // cleaning changed the stored answer (above)
 	CheckerRuns    int       `json:"checker_runs"`
 	AnttCalls      int       `json:"antt_calls"`
 	Tokens         Tokens    `json:"tokens"`

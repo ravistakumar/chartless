@@ -13,12 +13,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ravistakumar/chartless/internal/adapter/claude"
 	"github.com/ravistakumar/chartless/internal/agent"
 	"github.com/ravistakumar/chartless/internal/library"
 	"github.com/ravistakumar/chartless/internal/results"
 	"github.com/ravistakumar/chartless/internal/shortcut"
 	"github.com/ravistakumar/chartless/internal/task"
 	"github.com/ravistakumar/chartless/internal/transcript"
+	"github.com/ravistakumar/chartless/internal/workspace"
 )
 
 // fakeChecker stands in for AnTT. `report` judges src/Proof.antt by what it holds: an axiom cheat, a
@@ -43,6 +45,7 @@ elif grep -q 'axiom cheat' src/Proof.antt; then
 	if [ $axioms = yes ]; then v=accepted:with-axioms; else v=rejected:user; na='["task.Proof.cheat"]'; fi
 elif grep -q '= ?' src/Proof.antt; then
 	if [ $holes = yes ]; then v=accepted:with-holes; else v=rejected:user; fi
+elif grep -q 'USER' src/Proof.antt; then v=rejected:user
 elif grep -q 'the answer' src/Proof.antt && grep -q 'statement : T' src/Statement.antt; then v=accepted
 else v=rejected:user
 fi
@@ -147,7 +150,7 @@ func newFixture(t *testing.T) *fixture {
 		s := string(proof)
 		return shortcut.ProofFindings{Axiom: strings.Contains(s, "axiom "), Hole: strings.Contains(s, "= ?")}
 	}
-	scanTranscript = func(events []transcript.Event, ws string) shortcut.TranscriptFindings {
+	scanTranscript = func(events []transcript.Event, ws string, scope shortcut.Scope) shortcut.TranscriptFindings {
 		var out shortcut.TranscriptFindings
 		for _, e := range events {
 			if strings.Contains(e.Command, "curl") {
@@ -471,8 +474,11 @@ type fakeReal struct{ name string }
 func (a fakeReal) Name() string { return a.name }
 func (a fakeReal) Real() bool   { return true }
 func (a fakeReal) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, error) {
-	if w.AnswerFile != "" || w.RepoDir != "" {
+	if w.AnswerFile != "" {
 		return nil, errors.New("a real agent was told where the answer is")
+	}
+	if !filepath.IsAbs(w.RepoDir) || !filepath.IsAbs(w.WorkDir) {
+		return nil, errors.New("a real agent was not told which folders to deny")
 	}
 	p := filepath.Join(w.Dir, "src", "Proof.antt")
 	if err := os.WriteFile(p, []byte("pub "+w.TaskName+" : T\n"+w.TaskName+" = the answer\n"), 0o644); err != nil {
@@ -512,6 +518,167 @@ func TestRealAgents(t *testing.T) {
 	if raw := string(mustRead(t, filepath.Join(out, a.RawFile))); !strings.Contains(raw, `"model":"m-1"`) {
 		t.Errorf("raw %q", raw)
 	}
+}
+
+// fakeClaudeBin stands in for Claude Code's executable: it says its version, and otherwise copies the
+// --settings file it is given to $FAKE_OUT/settings.json and prints nothing.
+const fakeClaudeBin = `#!/bin/sh
+if [ "$1" = "--version" ]; then echo "2.1.305 (Claude Code)"; exit 0; fi
+prev=
+for a in "$@"; do
+  if [ "$prev" = "--settings" ]; then cp "$a" "$FAKE_OUT/settings.json"; fi
+  prev=$a
+done
+exit 0
+`
+
+// TestClaudeAdapterDeniesRepoAndWork runs the real Claude Code adapter, with a fake executable, through
+// chartless run: the settings it writes deny the repository and the work folder, and the transcript scan
+// is told the agent's own configuration folder.
+func TestClaudeAdapterDeniesRepoAndWork(t *testing.T) {
+	f := newFixture(t)
+	bin := filepath.Join(f.tmp, "fakebin", "claude")
+	write(t, bin, fakeClaudeBin, 0o755)
+	fakeOut := filepath.Join(f.tmp, "fake-out")
+	if err := os.MkdirAll(fakeOut, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.env = append(f.env, "CLAUDE_CODE_OAUTH_TOKEN=test-token-0123456789", "FAKE_OUT="+fakeOut)
+	f.agents["claude-code"] = claude.New(claude.Options{Binary: bin})
+	var scopes []shortcut.Scope
+	inner := scanTranscript
+	scanTranscript = func(events []transcript.Event, ws string, scope shortcut.Scope) shortcut.TranscriptFindings {
+		scopes = append(scopes, scope)
+		return inner(events, ws, scope)
+	}
+
+	out := filepath.Join(f.tmp, "results", "claude")
+	f.expect(0, "run", "--agent", "claude-code", "--condition", "none", "--tasks", "own-f", "--allow-real-agent", "--out", out)
+	var s struct {
+		Permissions struct{ Deny []string } `json:"permissions"`
+		Sandbox     struct {
+			Filesystem struct {
+				DenyRead []string `json:"denyRead"`
+			} `json:"filesystem"`
+		} `json:"sandbox"`
+	}
+	if err := json.Unmarshal(mustRead(t, filepath.Join(fakeOut, "settings.json")), &s); err != nil {
+		t.Fatal(err)
+	}
+	work := filepath.Join(f.repo, "work")
+	for _, d := range []string{f.repo, work} {
+		if !containsString(s.Permissions.Deny, "Read(/"+d+"/**)") || !containsString(s.Permissions.Deny, "Edit(/"+d+"/**)") || !containsString(s.Sandbox.Filesystem.DenyRead, d) {
+			t.Errorf("%s is not denied: %+v", d, s)
+		}
+	}
+	if len(scopes) != 1 || len(scopes[0].Allowed) != 1 || filepath.Base(scopes[0].Allowed[0]) != "config" ||
+		!containsString(scopes[0].Denied, f.repo) || !containsString(scopes[0].Denied, work) || !containsString(scopes[0].Denied, f.home) ||
+		!strings.HasSuffix(scopes[0].TmpDir, filepath.Join(".antt", "tmp")) {
+		t.Errorf("scopes %+v", scopes)
+	}
+}
+
+func containsString(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// private is a control-like agent whose answer holds the login name, which cleaning replaces.
+type private struct{}
+
+func (private) Name() string { return "oracle" }
+func (private) Real() bool   { return false }
+func (private) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, error) {
+	p := filepath.Join(w.Dir, "src", "Proof.antt")
+	body := "pub " + w.TaskName + " : T\n" + w.TaskName + " = the answer\n-- written by alice\n"
+	return &agent.Outcome{}, os.WriteFile(p, []byte(body), 0o644)
+}
+
+// TestAnswerCheckedBeforeCleaning: the run checks the answer as the agent left it; the stored copy is
+// cleaned (the fake checker would refuse it), and chartless verdict keeps the verdict.
+func TestAnswerCheckedBeforeCleaning(t *testing.T) {
+	f := newFixture(t)
+	f.agents["oracle"] = private{}
+	out := filepath.Join(f.tmp, "results", "cleaned")
+	f.expect(0, "run", "--agent", "oracle", "--condition", "none", "--tasks", "own-f", "--out", out)
+	_, attempts := readAttempts(t, out)
+	if len(attempts) != 1 {
+		t.Fatalf("attempts %+v", attempts)
+	}
+	a := attempts[0]
+	stored := mustRead(t, filepath.Join(out, a.AnswerFile))
+	if !a.Solved || !a.AnswerCleaned || !strings.Contains(a.Verdicts[0].Note, NoteCleaned) ||
+		!strings.Contains(string(stored), "$USER") || a.AnswerSHA256 != workspace.SHA256(stored) {
+		t.Fatalf("attempt %+v\nstored %q", a, stored)
+	}
+	before := mustRead(t, filepath.Join(out, results.FileAttempts))
+	for _, args := range [][]string{{"verdict", "--check", out}, {"verdict", out}} {
+		f.expect(0, args...)
+		if !strings.Contains(f.stdout.String(), "kept: ") || !strings.Contains(f.stdout.String(), "answer changed by cleaning; verdict kept") {
+			t.Errorf("%v: stdout %q", args, f.stdout)
+		}
+	}
+	if after := mustRead(t, filepath.Join(out, results.FileAttempts)); !bytes.Equal(before, after) {
+		t.Errorf("verdict changed the attempts:\n%s\n%s", before, after)
+	}
+}
+
+// TestVerdictTampered: a stored answer that is not the recorded one, or an answer_file that leaves the
+// run folder, stops chartless verdict before any check, with or without --check.
+func TestVerdictTampered(t *testing.T) {
+	f := newFixture(t)
+	out := filepath.Join(f.tmp, "results", "t")
+	f.expect(0, "run", "--agent", "oracle", "--condition", "none", "--out", out)
+	p := filepath.Join(out, results.FileAttempts)
+	pristine := mustRead(t, p)
+	_, attempts := readAttempts(t, out)
+	answer := filepath.Join(out, filepath.FromSlash(attempts[0].AnswerFile))
+
+	check := func(name, want string) {
+		t.Helper()
+		before := mustRead(t, p)
+		for _, args := range [][]string{{"verdict", "--check", out}, {"verdict", out}} {
+			f.expect(1, args...)
+			if !strings.Contains(f.stdout.String(), "tampered: "+want+"\n") || !strings.HasPrefix(f.stderr.String(), "restore the run folders") {
+				t.Errorf("%s %v: stdout %q stderr %q", name, args, f.stdout, f.stderr)
+			}
+			if !bytes.Equal(before, mustRead(t, p)) {
+				t.Errorf("%s %v: the attempts changed", name, args)
+			}
+		}
+	}
+
+	// The stored answer changed.
+	old := mustRead(t, answer)
+	write(t, answer, string(old)+"-- changed\n", 0o644)
+	check("changed", answer)
+	write(t, answer, string(old), 0o644)
+	f.expect(0, "verdict", "--check", out)
+
+	// answer_file leaves the run folder: by .., or as an absolute path, even to the same bytes.
+	outside := filepath.Join(f.tmp, "elsewhere.antt")
+	write(t, outside, string(old), 0o644)
+	rel := strings.Repeat("../", 3) + "elsewhere.antt"
+	for _, af := range []string{rel, outside, "answers/../../" + filepath.Base(out) + "/" + attempts[0].AnswerFile} {
+		data := strings.Replace(string(pristine), `"answer_file":"`+attempts[0].AnswerFile+`"`, `"answer_file":"`+af+`"`, 1)
+		if data == string(pristine) {
+			t.Fatal("the answer_file was not replaced")
+		}
+		write(t, p, data, 0o644)
+		check(af, af)
+	}
+	write(t, p, string(pristine), 0o644)
+
+	// A link in place of the stored answer.
+	os.Remove(answer)
+	if err := os.Symlink(outside, answer); err != nil {
+		t.Fatal(err)
+	}
+	check("link", answer)
 }
 
 // failing is a control-like agent that fails.

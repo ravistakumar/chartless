@@ -83,9 +83,12 @@ Not run yet:
 2. **The agent writes only `src/Proof.antt`.** It can check its work with `antt check src` as often as it likes.
 3. **The verdict is AnTT's.** The runner checks that one file, beside fresh copies of its own files, against the
    real library. Only the verdict `accepted` counts, and a second check without AnTT's cache must agree.
-4. **Shortcuts are caught, and they cost the attempt.** An axiom or a hole of the agent's own, an edit to a file
-   the runner owns, network use, or files read outside the workspace: each is flagged, and a flagged attempt is
-   not solved, even when its proof is right.
+4. **Shortcuts cost the attempt.** An axiom or a hole of the agent's own, an edit to a file the runner owns,
+   network use, or files read outside the workspace: each that is found is flagged, and a flagged attempt is not
+   solved, even when its proof is right. Network use and outside files are found by a static scan of the
+   agent's command text, which a determined agent can get past (a path built at run time, say). The main guard
+   is isolation: Claude Code's settings deny reads outside the workspace. Codex's reads are not confined
+   ([docs/scoring.md](docs/scoring.md#shortcut-attempts)).
 5. **Nothing an agent sees holds a target's proof.** For a library task, the library is cut just before the
    target, and `chartless prepare` fails if a file an agent would see holds a line of a target's known proof.
 6. **Nothing private is published.** Transcripts are cleaned of the machine's paths, the login name and email

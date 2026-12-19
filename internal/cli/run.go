@@ -19,6 +19,7 @@ import (
 	"github.com/ravistakumar/chartless/internal/antt"
 	"github.com/ravistakumar/chartless/internal/library"
 	"github.com/ravistakumar/chartless/internal/results"
+	"github.com/ravistakumar/chartless/internal/shortcut"
 	"github.com/ravistakumar/chartless/internal/task"
 	"github.com/ravistakumar/chartless/internal/transcript"
 	"github.com/ravistakumar/chartless/internal/verdict"
@@ -344,10 +345,11 @@ func (r *runner) one(ctx context.Context, j job) (att *results.Attempt, agentErr
 		Env:       ws.Env,
 		Timeout:   r.timeout,
 		Model:     r.model,
+		RepoDir:   r.a.repo,
+		WorkDir:   r.a.work,
 	}
 	if !j.agent.Real() {
 		w.AnswerFile = t.Path(task.FileAnswer)
-		w.RepoDir = r.a.repo
 	}
 	started := r.a.now()
 	clock := time.Now()
@@ -405,28 +407,25 @@ func (r *runner) one(ctx context.Context, j job) (att *results.Attempt, agentErr
 		}
 	}
 
-	// Steps 3 to 7: the answer, its scan and its verdict. The answer is checked as stored: cleaned of
-	// private details, so that a later check of the stored file reads the same bytes.
+	// Steps 3 to 7: the answer, its scan and its verdict. The answer is scanned and checked as the agent
+	// left it; the stored copy is cleaned of private details. When cleaning changed it, the attempt says
+	// so, and chartless verdict keeps this verdict rather than check the changed copy.
 	var v results.Verdict
 	if col.Answer == workspace.AnswerGiven {
 		rel, sum, cleaned, err := r.store.WriteAnswer(ws.Dir, file, col.Proof)
 		if err != nil {
 			return nil, nil, err
 		}
-		stored, err := os.ReadFile(filepath.Join(r.store.Dir, filepath.FromSlash(rel)))
-		if err != nil {
-			return nil, nil, err
-		}
-		att.AnswerFile, att.AnswerSHA256 = rel, sum
-		f := scanProof(stored)
+		att.AnswerFile, att.AnswerSHA256, att.AnswerCleaned = rel, sum, cleaned
+		f := scanProof(col.Proof)
 		sc.Axiom = sc.Axiom || f.Axiom
 		sc.Hole = sc.Hole || f.Hole
 		for _, d := range f.Details {
 			sc.Details = append(sc.Details, "src/Proof.antt: "+d)
 		}
-		v = r.checker.Official(ctx, t, official(paths), stored)
+		v = r.checker.Official(ctx, t, official(paths), col.Proof)
 		if cleaned {
-			v.Note = joinNote(v.Note, "the answer was cleaned of private details before the check")
+			v.Note = joinNote(v.Note, NoteCleaned)
 		}
 	} else {
 		v = r.checker.None()
@@ -438,7 +437,7 @@ func (r *runner) one(ctx context.Context, j job) (att *results.Attempt, agentErr
 	addVerdictFlags(&sc, v.First)
 
 	// Step 8: the transcript scan.
-	tf := scanTranscript(out.Events, ws.Dir)
+	tf := scanTranscript(out.Events, ws.Dir, r.scope(ws.Dir, out.AllowedDirs))
 	sc.Network = sc.Network || tf.Network
 	sc.OutsideFiles = sc.OutsideFiles || tf.OutsideFiles
 	sc.Details = append(sc.Details, tf.Details...)
@@ -460,6 +459,20 @@ func (r *runner) one(ctx context.Context, j job) (att *results.Attempt, agentErr
 	}
 	return att, agentErr, nil
 }
+
+// scope is what the transcript scan of one attempt takes as the agent's own and as forbidden (SPEC
+// 6.1): the attempt's TMPDIR and the agent's own folders are not outside; the repository, the work
+// folder, the home folder and the attempt folders of every run are, wherever they lie.
+func (r *runner) scope(dir string, allowed []string) shortcut.Scope {
+	return shortcut.Scope{
+		TmpDir:  filepath.Join(dir, filepath.FromSlash(workspace.DirTmp)),
+		Allowed: allowed,
+		Denied:  []string{r.a.repo, r.a.work, r.home, filepath.Dir(r.root)},
+	}
+}
+
+// NoteCleaned is the verdict note of an attempt whose stored answer cleaning changed.
+const NoteCleaned = "cleaning private details changed the stored answer; this verdict is of the answer before cleaning"
 
 // maxDetails is the most detail lines kept for each kind of shortcut (SPEC 6.1).
 const maxDetails = 5

@@ -100,8 +100,9 @@ type settingsFilesystem struct {
 // (the start folder) and nothing under the home folder; the skill tool may load the workspace's skill
 // (in dontAsk mode a tool that would ask is denied, so it is allowed here); the web tools are denied;
 // shell commands run in the sandbox with no network and may not read the home folder. The repository
-// (where the answers are) is named on its own when it is outside the home folder.
-func settingsJSON(home, repo string) ([]byte, error) {
+// (where the answers are) and the work folder (the official library and the results) are each named on
+// their own when they are outside the home folder.
+func settingsJSON(home string, denied ...string) ([]byte, error) {
 	s := settingsFile{
 		Permissions: settingsPermissions{
 			Allow:                               []string{"Read(./**)", "Edit(./**)", "Skill", "Bash(antt *)", "Bash(./.antt/bin/antt *)"},
@@ -117,11 +118,19 @@ func settingsJSON(home, repo string) ([]byte, error) {
 			Filesystem:               settingsFilesystem{DenyRead: []string{"~/"}},
 		},
 	}
-	if repo != "" && filepath.IsAbs(repo) && !(home != "" && within(repo, home)) && !strings.ContainsAny(repo, "()*?[]{}") {
-		repo = filepath.Clean(repo)
+	seen := map[string]bool{}
+	for _, dir := range denied {
+		if dir == "" || !filepath.IsAbs(dir) || (home != "" && within(dir, home)) || strings.ContainsAny(dir, "()*?[]{}") {
+			continue
+		}
+		dir = filepath.Clean(dir)
+		if seen[dir] {
+			continue
+		}
+		seen[dir] = true
 		// Claude Code reads a rule path that starts with // as an absolute path.
-		s.Permissions.Deny = append(s.Permissions.Deny, "Read(/"+repo+"/**)", "Edit(/"+repo+"/**)")
-		s.Sandbox.Filesystem.DenyRead = append(s.Sandbox.Filesystem.DenyRead, repo)
+		s.Permissions.Deny = append(s.Permissions.Deny, "Read(/"+dir+"/**)", "Edit(/"+dir+"/**)")
+		s.Sandbox.Filesystem.DenyRead = append(s.Sandbox.Filesystem.DenyRead, dir)
 	}
 	b, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {

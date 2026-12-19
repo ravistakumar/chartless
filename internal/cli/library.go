@@ -3,7 +3,6 @@ package cli
 import (
 	"github.com/ravistakumar/chartless/internal/library"
 	"github.com/ravistakumar/chartless/internal/shortcut"
-	"github.com/ravistakumar/chartless/internal/transcript"
 	"github.com/ravistakumar/chartless/internal/verdict"
 )
 
@@ -30,9 +29,7 @@ func (realLibrary) Leaks(work, repo string) ([]library.Leak, error) { return lib
 // The shortcut scans, as variables so that tests can use fakes.
 var (
 	scanProof      = shortcut.ScanProof
-	scanTranscript = func(events []transcript.Event, ws string) shortcut.TranscriptFindings {
-		return shortcut.ScanTranscript(events, ws)
-	}
+	scanTranscript = shortcut.ScanTranscriptIn
 )
 
 // official and agentCopy are the projects a task's verdicts mount.
