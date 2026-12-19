@@ -1,0 +1,10 @@
+{
+  "id": "bridge-from-hom2",
+  "title": "A law of to_ℕ for a two-place operation turns into one of from_ℕ",
+  "origin": "library",
+  "name": "from_hom₂",
+  "library": {"file": "antt/lib/native/src/Bridge.antt", "module": "native.Bridge", "cut_at": "from_hom₂", "drop": []},
+  "level": 2,
+  "techniques": ["path algebra"],
+  "notes": "Path algebra: ap from_ℕ of ap₂ f along the round trip to_ℕ-from_ℕ and the hypothesis, then from_ℕ-to_ℕ. from_hom₁, the one-place form, stands just above it in the cut library."
+}

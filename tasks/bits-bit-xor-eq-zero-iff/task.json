@@ -1,0 +1,10 @@
+{
+  "id": "bits-bit-xor-eq-zero-iff",
+  "title": "The xor of two numbers is 0 exactly when they are equal",
+  "origin": "library",
+  "name": "bit_xor-eq-zero_iff",
+  "library": {"file": "antt/lib/native/src/Bits.antt", "module": "native.Bits", "cut_at": "bit_xor-eq-zero_iff", "drop": []},
+  "level": 2,
+  "techniques": ["path algebra", "bits"],
+  "notes": "A pair of path compositions: bit_xor_cancel_right, the equation under ap and zero-bit_xor one way; the equation under ap and bit_xor_self the other."
+}

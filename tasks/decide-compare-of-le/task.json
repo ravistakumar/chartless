@@ -1,0 +1,20 @@
+{
+  "id": "decide-compare-of-le",
+  "title": "The comparison of m ≤ n says lt or eq",
+  "origin": "library",
+  "name": "compare_of_le",
+  "library": {
+    "file": "antt/lib/native/src/Decide.antt",
+    "module": "native.Decide",
+    "cut_at": "compare_of_le",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "unfolding",
+    "induction",
+    "cases",
+    "absurd"
+  ],
+  "notes": "Needs the line `unfolding IsLe`; induction on m and n with the laws compare.zero-zero, compare.zero-suc and compare.suc-suc (use Prim.Native.Nat.compare), subst⁻¹, no_suc-le-zero and unsuc. Bridge's le_by_compare is the converse."
+}

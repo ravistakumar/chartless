@@ -1,0 +1,12 @@
+{
+  "id": "own-clamp-bounds",
+  "title": "A clamped number lies in its range",
+  "origin": "own",
+  "name": "clamp-bounds",
+  "level": 1,
+  "techniques": [
+    "omega",
+    "unfolding"
+  ],
+  "notes": "Under `unfolding clamp`, `omega` proves both bounds, as it reads `min` and `max`. Defs marks `clamp` `unfoldable`, so the proof must name it on an `unfolding` line."
+}

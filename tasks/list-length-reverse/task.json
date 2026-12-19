@@ -1,0 +1,20 @@
+{
+  "id": "list-length-reverse",
+  "title": "Reversing keeps the length",
+  "origin": "library",
+  "name": "length-reverse",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "length-reverse",
+    "drop": []
+  },
+  "level": 3,
+  "techniques": [
+    "helper lemma",
+    "induction",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "A helper about reverse_aux with any second list, by induction on the first (add-suc, suc-add, zero-add), then add-zero. The library's own helper is private: the agent's copy shows its statement as a private axiom that task.Proof cannot use; std's length-reverse counts in unary numbers."
+}

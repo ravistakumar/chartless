@@ -1,0 +1,10 @@
+{
+  "id": "divmod-from-nat-mod",
+  "title": "from_ℕ takes a unary remainder to the native remainder",
+  "origin": "library",
+  "name": "from_ℕ-%",
+  "library": {"file": "antt/lib/native/src/DivMod.antt", "module": "native.DivMod", "cut_at": "from_ℕ-%", "drop": []},
+  "level": 3,
+  "techniques": ["induction", "helper lemma", "path algebra", "omega", "div-mod"],
+  "notes": "by_recurrence (above it, in the cut library) with std's mod-eq_of_lt and mod-eq-sub-mod; the native side needs mod.suc, mod.zero (use Prim.Native.Nat.mod) and two helpers by induction on mod_helper, below the divisor and from it on. native.DivMod's own helpers (mod_small, mod_big) are private: the agent sees their statements, not their proofs, and cannot use them. from_ℕ-/ stands above it in the cut library."
+}

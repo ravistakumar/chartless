@@ -1,0 +1,10 @@
+{
+  "id": "int-bridge-from-int-sub-int",
+  "title": "from_ℤ takes std's difference of integers to the difference",
+  "origin": "library",
+  "name": "from_ℤ--ℤ",
+  "library": {"file": "antt/lib/native/src/Int/Bridge.antt", "module": "native.Int.Bridge", "cut_at": "from_ℤ--ℤ", "drop": []},
+  "level": 1,
+  "techniques": ["path algebra"],
+  "notes": "std's m -ℤ k is m +ℤ neg_ℤ k by definition (an abbrev), so from_ℤ-+ℤ at neg_ℤ k, then from_ℤ-neg_ℤ under ap (from_ℤ m +◌); both stand above it in the cut library."
+}

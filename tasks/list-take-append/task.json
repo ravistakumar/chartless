@@ -1,0 +1,20 @@
+{
+  "id": "list-take-append",
+  "title": "A take of an append",
+  "origin": "library",
+  "name": "take-append",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "take-append",
+    "drop": []
+  },
+  "level": 3,
+  "techniques": [
+    "induction",
+    "cases",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "Induction on s with cases on n; take-nil (above the cut), sub-zero, zero-sub and suc-sub-suc, each moved under a function by ap. No lemma of std or native states it."
+}

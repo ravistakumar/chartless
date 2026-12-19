@@ -1,0 +1,21 @@
+{
+  "id": "bool-of-all-below",
+  "title": "A test passed below n holds at each number below n",
+  "origin": "library",
+  "name": "of_all_below",
+  "library": {
+    "file": "antt/lib/native/src/Bool.antt",
+    "module": "native.Bool",
+    "cut_at": "of_all_below",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "induction",
+    "grind_qf",
+    "omega",
+    "absurd",
+    "bool"
+  ],
+  "notes": "Induction on n: at zero the bound is absurd (omega); at suc n, grind_qf splits the && and takes the recursive call as a fact. The primer shows how to use of_all_below, not how to prove it."
+}

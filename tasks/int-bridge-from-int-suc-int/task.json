@@ -1,0 +1,10 @@
+{
+  "id": "int-bridge-from-int-suc-int",
+  "title": "from_ℤ takes std's successor to succ",
+  "origin": "library",
+  "name": "from_ℤ-suc_ℤ",
+  "library": {"file": "antt/lib/native/src/Int/Bridge.antt", "module": "native.Int.Bridge", "cut_at": "from_ℤ-suc_ℤ", "drop": []},
+  "level": 2,
+  "techniques": ["cases", "omega"],
+  "notes": "Cases on k (pos n; negsuc zero; negsuc (suc n), with std's unary zero and suc); omega linear (native.Int) closes each."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "own-expr-swap-eval",
+  "title": "Swapping all operands keeps the value",
+  "origin": "own",
+  "name": "eval-swap",
+  "level": 2,
+  "techniques": [
+    "induction",
+    "rw",
+    "omega",
+    "unfolding"
+  ],
+  "notes": "Induction on the expression under `unfolding eval swap`; at a sum or a product, rewrite with the hypotheses for both operands, then `omega` closes the commuted sum or product (it cannot use the hypotheses inside a product). Defs marks `eval` and `swap` `unfoldable`, so the proof must name them."
+}

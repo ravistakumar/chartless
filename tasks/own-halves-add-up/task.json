@@ -1,0 +1,12 @@
+{
+  "id": "own-halves-add-up",
+  "title": "The halves of n and n + 1 add up to n",
+  "origin": "own",
+  "name": "halve-add-halve",
+  "level": 1,
+  "techniques": [
+    "omega",
+    "div-mod"
+  ],
+  "notes": "`omega` proves it alone, as it reads division by a numeral. Defs marks `halve` `abbrev`, so it unfolds by itself and no `unfolding` line is needed."
+}

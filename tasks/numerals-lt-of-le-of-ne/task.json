@@ -1,0 +1,10 @@
+{
+  "id": "numerals-lt-of-le-of-ne",
+  "title": "At most and not equal is less",
+  "origin": "library",
+  "name": "lt_of_le_of_ne",
+  "library": {"file": "antt/lib/native/src/Numerals.antt", "module": "native.Numerals", "cut_at": "lt_of_le_of_ne", "drop": []},
+  "level": 1,
+  "techniques": ["omega"],
+  "notes": "omega proves it from the two hypotheses in scope; the library splits eq-or-lt_of_le in a where helper instead. OmegaExamples, which the agent sees whole, has apart, the converse."
+}

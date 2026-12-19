@@ -1,0 +1,13 @@
+{
+  "id": "own-implies-both-ways",
+  "title": "Implication both ways is equality of booleans",
+  "origin": "own",
+  "name": "implies-both",
+  "level": 1,
+  "techniques": [
+    "bool",
+    "cases",
+    "unfolding"
+  ],
+  "notes": "Split on both booleans and close the four cases with `refl` under `unfolding implies`; std.Bool's `&&` and `beq` are `abbrev` and compute by themselves. Defs marks `implies` `unfoldable`, so the proof must name it."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "own-turn-twice",
+  "title": "Two right turns face the opposite way",
+  "origin": "own",
+  "name": "turn-turn",
+  "level": 1,
+  "techniques": [
+    "cases",
+    "unfolding"
+  ],
+  "notes": "Split on the four directions (the constructors must be imported to match on them) and close each case with `refl` under `unfolding turn opposite`. Defs marks `turn` and `opposite` `unfoldable`, so the proof must name both."
+}

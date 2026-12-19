@@ -1,0 +1,17 @@
+{
+  "id": "fin-succ-inj",
+  "title": "Fin's successor is injective",
+  "origin": "library",
+  "name": "succ_inj",
+  "library": {
+    "file": "antt/lib/native/src/Fin.antt",
+    "module": "native.Fin",
+    "cut_at": "succ_inj",
+    "drop": []
+  },
+  "level": 1,
+  "techniques": [
+    "path algebra"
+  ],
+  "notes": "Take the number out of the path (λ k. (e k).val), cancel suc by native.Nat's suc_inj, and use val_path (above the cut). succ is an abbrev, so (succ i).val is suc i.val."
+}

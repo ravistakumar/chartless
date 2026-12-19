@@ -1,0 +1,20 @@
+{
+  "id": "list-replicate-append-replicate",
+  "title": "Two runs of one element join into one",
+  "origin": "library",
+  "name": "replicate-append-replicate",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "replicate-append-replicate",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "unfolding",
+    "induction",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "Needs the line `unfolding replicate`; induction on n, then zero-add and suc-add. std's replicate-append-replicate counts in unary numbers, so it does not fit."
+}

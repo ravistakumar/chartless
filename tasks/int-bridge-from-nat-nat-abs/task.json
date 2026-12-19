@@ -1,0 +1,10 @@
+{
+  "id": "int-bridge-from-nat-nat-abs",
+  "title": "from_ℤ keeps the absolute value",
+  "origin": "library",
+  "name": "from_ℕ-nat_abs",
+  "library": {"file": "antt/lib/native/src/Int/Bridge.antt", "module": "native.Int.Bridge", "cut_at": "from_ℕ-nat_abs", "drop": []},
+  "level": 1,
+  "techniques": ["cases", "unfolding"],
+  "notes": "Cases on k (pos, negsuc); each is refl under unfolding computes (native.Int's line that opens its operations: nat_abs itself cannot be unfolded outside native.Int)."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "bits-bit-and-bit-or-distrib-left",
+  "title": "And distributes over or",
+  "origin": "library",
+  "name": "bit_and-bit_or_distrib_left",
+  "library": {"file": "antt/lib/native/src/Bits.antt", "module": "native.Bits", "cut_at": "bit_and-bit_or_distrib_left", "drop": []},
+  "level": 1,
+  "techniques": ["simp", "grind_qf", "bits"],
+  "notes": "Compare digits: eq_of_test_bit-eq _ _ λ i. simp digit_laws grind_qf, the recipe of docs/primer.md §6.10 for identities."
+}

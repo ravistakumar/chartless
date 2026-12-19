@@ -1,0 +1,13 @@
+{
+  "id": "own-shape-tips-forks",
+  "title": "A tree has one more tip than forks",
+  "origin": "own",
+  "name": "tips-forks",
+  "level": 2,
+  "techniques": [
+    "induction",
+    "omega",
+    "unfolding"
+  ],
+  "notes": "Induction on the tree under `unfolding tips forks`: `refl` at a tip, and `omega` given the hypotheses for both branches at a fork. Defs marks `tips` and `forks` `unfoldable`, so the proof must name them."
+}

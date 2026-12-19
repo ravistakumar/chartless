@@ -1,0 +1,10 @@
+{
+  "id": "bridge-le-by-compare",
+  "title": "The native comparison proves an order",
+  "origin": "library",
+  "name": "le_by_compare",
+  "library": {"file": "antt/lib/native/src/Bridge.antt", "module": "native.Bridge", "cut_at": "le_by_compare", "drop": []},
+  "level": 3,
+  "techniques": ["cases", "unfolding", "absurd", "path algebra"],
+  "notes": "Clauses on both numbers under unfolding IsLe. The test moves along compare.suc-zero and compare.suc-suc (use Prim.Native.Nat.compare) by transport (ap IsLe …); the case suc m, zero is absurd."
+}

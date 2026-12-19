@@ -1,0 +1,10 @@
+{
+  "id": "int-bridge-from-int-add-int",
+  "title": "from_ℤ takes std's sum of integers to the sum",
+  "origin": "library",
+  "name": "from_ℤ-+ℤ",
+  "library": {"file": "antt/lib/native/src/Int/Bridge.antt", "module": "native.Int.Bridge", "cut_at": "from_ℤ-+ℤ", "drop": []},
+  "level": 3,
+  "techniques": ["induction", "omega", "path algebra"],
+  "notes": "Induction on k through pos and negsuc with std's unary zero and suc: add-zero at pos zero; from_ℤ-suc_ℤ and from_ℤ-pred_ℤ (above it) take one step, the hypothesis of induction under ap, and omega linear finishes."
+}

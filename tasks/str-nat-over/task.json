@@ -1,0 +1,17 @@
+{
+  "id": "str-nat-over",
+  "title": "A homomorphism gives a path of number structures",
+  "origin": "library",
+  "name": "nat_over",
+  "library": {
+    "file": "antt/lib/native/src/Str.antt",
+    "module": "native.Str",
+    "cut_at": "nat_over",
+    "drop": []
+  },
+  "level": 3,
+  "techniques": [
+    "path algebra"
+  ],
+  "notes": "A path of records λ i. record { … }, field by field: ua-glue_path (std.Univalence) for zero, ua-glue_op₁ (above the cut) for suc and pred, ua-glue_op₂ (std.Univalence) for the binary operations, ua-glue_rel₂ (above the cut) for the order."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "bool-leb-eq-true-iff",
+  "title": "The Boolean test of ≤ means ≤",
+  "origin": "library",
+  "name": "leb-eq-true_iff",
+  "library": {
+    "file": "antt/lib/native/src/Bool.antt",
+    "module": "native.Bool",
+    "cut_at": "leb-eq-true_iff",
+    "drop": []
+  },
+  "level": 1,
+  "techniques": [
+    "grind_qf",
+    "bool"
+  ],
+  "notes": "One tactic: grind_qf reads leb through the native comparison with no lemma listed (the module's head comment says so). By hand it needs the laws of compare."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "gcd-coprime-iff-gcd-eq-one",
+  "title": "Two numbers are coprime when their greatest common divisor is 1",
+  "origin": "library",
+  "name": "Coprime-iff_gcd-eq-one",
+  "library": {"file": "antt/lib/native/src/Gcd.antt", "module": "native.Gcd", "cut_at": "Coprime-iff_gcd-eq-one", "drop": []},
+  "level": 2,
+  "techniques": ["path algebra"],
+  "notes": "A pair of functions: gcd-dvd_left and gcd-dvd_right one way; dvd-gcd, subst along the equation and eq-one_of_dvd-one (native.Nat) the other."
+}

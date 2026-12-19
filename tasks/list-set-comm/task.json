@@ -1,0 +1,20 @@
+{
+  "id": "list-set-comm",
+  "title": "Writes at two places commute",
+  "origin": "library",
+  "name": "set_comm",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "set_comm",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "induction",
+    "cases",
+    "absurd",
+    "lists"
+  ],
+  "notes": "Induction on l with cases on i and j; the case i = j = zero is absurd. No lemma of std or native states it."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "bits-lt-two-pow-self",
+  "title": "Every native number is below 2 to its power",
+  "origin": "library",
+  "name": "lt-two-pow_self",
+  "library": {"file": "antt/lib/native/src/Bits.antt", "module": "native.Bits", "cut_at": "lt-two-pow_self", "drop": []},
+  "level": 2,
+  "techniques": ["induction", "omega"],
+  "notes": "Induction on n: le_refl 1 at zero; the step is omega with the hypothesis of induction and pow-suc 2 n (native.Nat)."
+}

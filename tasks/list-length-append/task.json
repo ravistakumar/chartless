@@ -1,0 +1,19 @@
+{
+  "id": "list-length-append",
+  "title": "The length of an append",
+  "origin": "library",
+  "name": "length-append",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "length-append",
+    "drop": []
+  },
+  "level": 1,
+  "techniques": [
+    "induction",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "Induction on s; zero-add and suc-add from native.Nat. The skill's worked file proves sum-append, a near relative of the same shape; std's L.length-append counts in unary numbers, so it does not fit."
+}

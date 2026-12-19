@@ -1,0 +1,16 @@
+{
+  "id": "own-insertion-sort",
+  "title": "Insertion sort gives a sorted list",
+  "origin": "own",
+  "name": "isort-sorted",
+  "level": 3,
+  "techniques": [
+    "helper lemma",
+    "induction",
+    "lists",
+    "bool",
+    "grind_qf",
+    "unfolding"
+  ],
+  "notes": "Needs a helper, that `insert` keeps a list sorted, by induction on the list under `unfolding sorted insert` with `grind_qf` given the recursive call as a function of the tail's premise; the target is then an induction under `unfolding isort sorted`. Defs marks `sorted`, `insert` and `isort` `unfoldable`, so the proofs must name them."
+}

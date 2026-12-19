@@ -1,0 +1,10 @@
+{
+  "id": "gcd-dvd-of-coprime",
+  "title": "Gauss's lemma: a divisor of u * e that is coprime to u divides e",
+  "origin": "library",
+  "name": "dvd_of_Coprime",
+  "library": {"file": "antt/lib/native/src/Gcd.antt", "module": "native.Gcd", "cut_at": "dvd_of_Coprime", "drop": []},
+  "level": 3,
+  "techniques": ["cases", "helper lemma", "path algebra", "omega", "div-mod"],
+  "notes": "Cases on e. For e > 0, g = gcd (u * e) (d * e) is a multiple of e (dvd-gcd), g / e divides u and d (dvd_of_mul-dvd-mul_right), so it is 1 and g = e (div-mul_cancel, one-mul); d divides g by dvd-gcd."
+}

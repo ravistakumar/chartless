@@ -1,0 +1,10 @@
+{
+  "id": "gcd-gcd-dvd-left",
+  "title": "The greatest common divisor divides its first argument",
+  "origin": "library",
+  "name": "gcd-dvd_left",
+  "library": {"file": "antt/lib/native/src/Gcd.antt", "module": "native.Gcd", "cut_at": "gcd-dvd_left", "drop": []},
+  "level": 3,
+  "techniques": ["induction", "helper lemma", "unfolding", "omega", "div-mod"],
+  "notes": "unfolding gcd, then a helper by induction on the step count of euclid (an abbrev) that proves both divisibilities at once, since one alone does not go through; dvd-mod_iff (native.Nat) carries them back a step. native.Gcd's own helpers (euclid_lem, gcd_lem) are private: the agent sees their statements, not their proofs, and cannot use them."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "own-below-mono",
+  "title": "A list below a bound is below any larger bound",
+  "origin": "own",
+  "name": "below-mono",
+  "level": 2,
+  "techniques": [
+    "bool",
+    "lists",
+    "induction",
+    "grind_qf",
+    "unfolding"
+  ],
+  "notes": "Induction on the list under `unfolding below`: `refl` for the empty list, and for a cons `grind_qf` given the recursive call as a function of the tail's premise, as it reads `ltb` and splits the `&&`. Defs marks `below` `unfoldable`, so the proof must name it."
+}

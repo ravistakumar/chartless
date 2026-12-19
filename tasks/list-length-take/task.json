@@ -1,0 +1,20 @@
+{
+  "id": "list-length-take",
+  "title": "The length of a take",
+  "origin": "library",
+  "name": "length-take",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "length-take",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "induction",
+    "cases",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "Induction on i, then cases on l; zero-min, min-zero and suc-min-suc from native.Nat. std's length-take counts in unary numbers, so it does not fit."
+}

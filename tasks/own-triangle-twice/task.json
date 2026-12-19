@@ -1,0 +1,13 @@
+{
+  "id": "own-triangle-twice",
+  "title": "Twice a triangle number is n times n + 1",
+  "origin": "own",
+  "name": "tri-twice",
+  "level": 2,
+  "techniques": [
+    "induction",
+    "omega",
+    "unfolding"
+  ],
+  "notes": "Induction on n under `unfolding tri`: `refl` at zero, and at `suc n` `omega` given the hypothesis for n, as it multiplies the products out. Defs marks `tri` `unfoldable`, so the proof must name it."
+}

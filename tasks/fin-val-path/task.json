@@ -1,0 +1,17 @@
+{
+  "id": "fin-val-path",
+  "title": "Elements of Fin n with one number are equal",
+  "origin": "library",
+  "name": "val_path",
+  "library": {
+    "file": "antt/lib/native/src/Fin.antt",
+    "module": "native.Fin",
+    "cut_at": "val_path",
+    "drop": []
+  },
+  "level": 2,
+  "techniques": [
+    "path algebra"
+  ],
+  "notes": "A path of records λ k. record { val = p k; bound = … }, the bound by is_prop→PathP and ¬_prop (std.HLevel), a pattern the primer describes for a proof field. std's Fin-val_path is for another Fin (a Σ type over unary numbers) and its proof is removed in the agent's copy."
+}

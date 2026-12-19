@@ -1,0 +1,16 @@
+{
+  "id": "own-stack-compile",
+  "title": "Compiled sums run to their value",
+  "origin": "own",
+  "name": "exec-compile",
+  "level": 3,
+  "techniques": [
+    "helper lemma",
+    "induction",
+    "lists",
+    "simp",
+    "rw",
+    "unfolding"
+  ],
+  "notes": "Needs a helper for any rest of code and any stack, `exec (compile t ++ code) s ≡ exec code (value t ∷ s)`, by induction with std.List's `append_assoc` under `unfolding compile exec value`; the target then follows with `append-nil` under `unfolding exec`. Defs marks `value`, `exec` and `compile` `unfoldable`, so each proof must name what it unfolds."
+}

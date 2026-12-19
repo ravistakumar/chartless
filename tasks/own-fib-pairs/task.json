@@ -1,0 +1,15 @@
+{
+  "id": "own-fib-pairs",
+  "title": "The pair loop computes the Fibonacci numbers",
+  "origin": "own",
+  "name": "fib_from-start",
+  "level": 3,
+  "techniques": [
+    "helper lemma",
+    "induction",
+    "path algebra",
+    "omega",
+    "unfolding"
+  ],
+  "notes": "Needs a helper for any start along the sequence, `fib_from n (fib k) (fib (suc k)) ≡ fib (k + n)`, by induction on n under `unfolding fib fib_from`, joined with `∙` to `ap fib` of an index equation that `omega` proves; the target is the helper at zero, under `unfolding fib`. Defs marks `fib` and `fib_from` `unfoldable`, so the proofs must name them."
+}

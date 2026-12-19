@@ -1,0 +1,21 @@
+{
+  "id": "list-ext-get-or",
+  "title": "Lists that agree at each place are equal",
+  "origin": "library",
+  "name": "ext_get_or",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "ext_get_or",
+    "drop": []
+  },
+  "level": 3,
+  "techniques": [
+    "induction",
+    "cases",
+    "absurd",
+    "path algebra",
+    "lists"
+  ],
+  "notes": "Induction on both lists; the mixed cases by suc-ne-zero and absurd; the last case builds the path λ i. … ∷ … from the head and the recursive call (zero-lt-suc, suc_inj, suc-le-suc). The primer shows how to use it, not how to prove it."
+}

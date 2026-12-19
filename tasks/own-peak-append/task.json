@@ -1,0 +1,13 @@
+{
+  "id": "own-peak-append",
+  "title": "The peak of an append",
+  "origin": "own",
+  "name": "peak-append",
+  "level": 2,
+  "techniques": [
+    "lists",
+    "induction",
+    "omega"
+  ],
+  "notes": "Induction on the first list, with `omega` in both cases (given the hypothesis for the tail in the second), as it reads `max`. Defs marks `peak` `abbrev`, so it computes by itself like std.List's `++` and no `unfolding` line is needed."
+}

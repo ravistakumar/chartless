@@ -1,0 +1,10 @@
+{
+  "id": "int-bridge-from-int-pow",
+  "title": "from_ℤ takes std's power of an integer to the power",
+  "origin": "library",
+  "name": "from_ℤ-pow",
+  "library": {"file": "antt/lib/native/src/Int/Bridge.antt", "module": "native.Int.Bridge", "cut_at": "from_ℤ-pow", "drop": []},
+  "level": 2,
+  "techniques": ["induction", "unfolding", "path algebra"],
+  "notes": "Induction on the unary n under unfolding M.pow M.one (std.Int's power and its 1): pow-zero at zero; from_ℤ-*ℤ (above it), the hypothesis of induction under ap and pow-suc at the step."
+}

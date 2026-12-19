@@ -1,0 +1,10 @@
+{
+  "id": "bits-bit-or-lt-two-pow",
+  "title": "The or of two numbers below 2 ^ k is below 2 ^ k",
+  "origin": "library",
+  "name": "bit_or-lt-two-pow",
+  "library": {"file": "antt/lib/native/src/Bits.antt", "module": "native.Bits", "cut_at": "bit_or-lt-two-pow", "drop": []},
+  "level": 2,
+  "techniques": ["induction", "omega", "bits", "div-mod"],
+  "notes": "Induction on k: at 0 both numbers are 0 (omega with bit_or-add-bit_and); the step is omega with pow-suc 2 k, bit_or_step and the hypothesis of induction at a / 2 and b / 2."
+}

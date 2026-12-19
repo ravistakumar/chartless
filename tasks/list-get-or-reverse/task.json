@@ -1,0 +1,20 @@
+{
+  "id": "list-get-or-reverse",
+  "title": "An element of a reversed list",
+  "origin": "library",
+  "name": "get_or-reverse",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "get_or-reverse",
+    "drop": []
+  },
+  "level": 3,
+  "techniques": [
+    "induction",
+    "rw",
+    "grind",
+    "lists"
+  ],
+  "notes": "Cases on l; for x ∷ xs rewrite by std's reverse-cons, then grind with length-reverse, get_or-append and get_or-append_right (above the cut) and the recursive call. No lemma of std or native states it."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "bits-eq-of-test-bit-eq-of-lt",
+  "title": "Two numbers of w digits with the same digits are equal",
+  "origin": "library",
+  "name": "eq_of_test_bit-eq_of_lt",
+  "library": {"file": "antt/lib/native/src/Bits.antt", "module": "native.Bits", "cut_at": "eq_of_test_bit-eq_of_lt", "drop": []},
+  "level": 3,
+  "techniques": ["induction", "omega", "grind_qf", "bits", "div-mod"],
+  "notes": "Induction on w. Digit 0 gives a % 2 ≡ b % 2 (test_bit-zero, grind_qf); the digits above give a / 2 ≡ b / 2 by the hypothesis of induction (test_bit-suc, pow-suc); omega joins the two."
+}

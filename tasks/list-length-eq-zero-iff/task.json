@@ -1,0 +1,19 @@
+{
+  "id": "list-length-eq-zero-iff",
+  "title": "A list has length zero iff it is empty",
+  "origin": "library",
+  "name": "length-eq-zero_iff",
+  "library": {
+    "file": "antt/lib/native/src/List.antt",
+    "module": "native.List",
+    "cut_at": "length-eq-zero_iff",
+    "drop": []
+  },
+  "level": 1,
+  "techniques": [
+    "cases",
+    "absurd",
+    "lists"
+  ],
+  "notes": "Cases on l; each side of the pair by suc-ne-zero or cons≢nil and absurd. std's length-eq-zero_iff states it for unary numbers, so it does not fit."
+}
