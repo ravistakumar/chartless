@@ -48,6 +48,7 @@ jobs:
           SCAN_COMMITS: ${{ github.event_name == 'pull_request' && 'none' || 'head' }}
         run: make check
       - name: Links in the Markdown files
+        if: ${{ !cancelled() }}
         run: sh scripts/links.sh
 
   # The oldest Go that go.mod allows: the tests and the build.
@@ -90,12 +91,16 @@ jobs:
   antt:
     name: AnTT checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # Building AnTT takes about 10 minutes when the cache misses; the checks after it take longer.
-    timeout-minutes: 90
+    # When the cache misses, the checker is built first: 8 to 15 minutes on a 10-core desktop, and longer on a
+    # runner's 3 or 4 cores, since the release build is one codegen unit with full link-time optimization. The
+    # checks after it take minutes.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # In a private repository a minute on macOS costs about ten times a minute on Linux, and this job builds
+        # AnTT from source. So a private copy runs it on Linux only; the public repository runs it on both.
+        os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,6 +123,7 @@ jobs:
       # The pinned Rust toolchain through the runner's rustup, AnTT's sources at the pinned commit, the checker
       # (unless the stamp of the restored one matches), bin/chartless, and chartless prepare.
       - name: make setup
+        id: setup
         env:
           CI: "true"
         run: make setup
@@ -129,7 +135,10 @@ jobs:
             work/bin/antt
             work/bin/antt.stamp
           key: ${{ steps.antt-cache.outputs.cache-primary-key }}
+      # Each check below runs whenever setup worked, also after another check failed, so that one run shows
+      # every failure.
       - name: Versions
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           ANTT_CACHE_DIR: ${{ runner.temp }}/antt-cache
         run: |
@@ -141,18 +150,29 @@ jobs:
       # Each task's known answer is accepted with and without the cache, its empty starter is not, and nothing
       # an agent sees holds its proof.
       - name: make tasks-check
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make tasks-check
+      # The Go tests that run the real checker. make check leaves them out, so that it needs no AnTT.
+      - name: The tests that need AnTT
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          CHARTLESS_ANTT_TESTS: "1"
+        run: make test
       # Every control agent on every task, from scratch; each must score as it must.
       - name: make controls
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make controls
       - name: make demo-check
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make demo-check
       # The control results committed from a Mac, checked again on this system: no attempt's solved may change.
       - name: Check the committed macOS control results on this system
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bin/chartless verdict --check results/controls-darwin
       # A copy of every run in results/, with this system's verdicts added, goes into the artifact below, so that
       # they can be committed beside the Mac ones. The verdicts made on ubuntu-latest are the official ones.
       - name: Add this system's verdicts to a copy of every published run
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           mkdir -p work/results/rechecked
           if [ -d results ]; then cp -R results/. work/results/rechecked/; fi
@@ -161,6 +181,11 @@ jobs:
             if [ -d "$d" ]; then set -- "$@" "${d%/}"; fi
           done
           if [ "$#" -gt 0 ]; then bin/chartless verdict "$@"; else echo "no published runs to check"; fi
+      # What the run left: the checker, its caches (the checker keeps one only where it can tell its own build,
+      # which it cannot on macOS) and the results.
+      - name: Sizes
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: du -sh work/bin work/cache/* work/results 2>/dev/null || true
       - name: Upload the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
