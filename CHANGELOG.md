@@ -45,8 +45,8 @@ for macOS and Linux.
   platform. `make gen` writes `docs/results.md` and `docs/results.json`, with 95% Wilson intervals, and official
   and provisional verdicts in separate tables.
 - **Control results from macOS** in `results/controls-darwin/`, checked again on Linux and macOS in CI.
-- **`scripts/scan.sh`**, run by `make check`: no home folder path, no login name and no email address other than
-  the maintainer's, in any file or commit. **`scripts/links.sh`** checks the links in the Markdown files.
+- **`scripts/scan.sh`**, run by `make check`: no home folder path, no login name and no email address in any
+  file or commit message, and every commit by the maintainer. **`scripts/links.sh`** checks the links in the Markdown files.
 - **A demo** in `examples/demo/`: four control agents on one task, with its recorded output and a page on what
   each run shows. `make demo` runs it, and `make demo-check` compares a fresh run with the recording.
   `docs/demo.gif` is drawn from the recording by `scripts/demo-gif.py`.

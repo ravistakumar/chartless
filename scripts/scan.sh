@@ -10,11 +10,13 @@
 #   - the login name (id -un) as a word, unless it is shorter than 4 characters, and never in CI,
 #     where the login name is the runner's;
 #   - the home folder ($HOME), unless the first rule already covers it;
-#   - any email address other than ravistakumar@gmail.com;
+#   - any email address. Only the lines that past commits added to this file may hold the maintainer's:
+#     it stood here once;
 #   - a Claude Code sandbox temporary folder (tmp/, "claude-", a number), whose number is the user id of
 #     whoever ran it;
 #   - in commit messages only, a co-author trailer or a "generated with" line;
-#   - a commit whose author or committer is not Ravi Subedi <ravistakumar@gmail.com>.
+#   - a commit whose author or committer is not the author of the first commit. The maintainer's
+#     name and address are read from that commit, so no file holds them.
 # The last two are the maintainer's checks before publishing, so they are skipped in CI: once the
 # project is public, merges by others (Dependabot, the web interface) would fail them for good.
 #
@@ -48,8 +50,15 @@ none) revs= ;;
 esac
 
 # The patterns, from pieces.
-owner_name='Ravi Subedi'
-owner_email='ravistakumar@gmail.com'
+# The maintainer is whoever wrote the first commit. Empty when there is no commit yet.
+owner=
+owner_email=
+first=$(git rev-list --max-parents=0 HEAD 2>/dev/null | tail -n 1)
+if [ -n "$first" ]; then
+	owner=$(git -c log.showSignature=false log -1 --no-use-mailmap --format='%an <%ae>' "$first")
+	owner_email=$(git -c log.showSignature=false log -1 --no-use-mailmap --format='%ae' "$first" |
+		LC_ALL=C tr 'A-Z' 'a-z')
+fi
 macos_homes='/'"Users"'/'
 coauthor='co-auth''ored-by'
 generated='genera''ted with'
@@ -90,7 +99,7 @@ function found(loc, what) {
 function wordchar(c) {
 	return c != "" && index("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_", c) > 0
 }
-function content(loc, text,    low, at, i, before, after, rest, e) {
+function content(loc, text, allow,    low, at, i, before, after, rest, e) {
 	if (match(text, sandbox_re))
 		found(loc, "remove the sandbox temporary folder: write a neutral path")
 	if (index(text, homes) > 0)
@@ -113,8 +122,8 @@ function content(loc, text,    low, at, i, before, after, rest, e) {
 	rest = text
 	while (match(rest, email_re)) {
 		e = tolower(substr(rest, RSTART, RLENGTH))
-		if (e != owner_email) {
-			found(loc, "remove the email address: " owner_email " is the only one allowed")
+		if (allow == "" || e != allow) {
+			found(loc, "remove the email address: no file or commit message holds one")
 			break
 		}
 		rest = substr(rest, RSTART + RLENGTH)
@@ -123,8 +132,8 @@ function content(loc, text,    low, at, i, before, after, rest, e) {
 function identity(role, id) {
 	if (ci == "true")
 		return
-	if (id != owner_name " <" owner_email ">")
-		found("commit " sha, "commit as " owner_name " <" owner_email ">: the " role " is someone else")
+	if (owner != "" && id != owner)
+		found("commit " sha, "commit as the author of the first commit: the " role " is someone else")
 }
 function hunk_start(    s) {
 	s = $0
@@ -140,7 +149,7 @@ BEGIN {
 	generated_re = "^[^a-z0-9]*" generated
 }
 mode == "names" {
-	content($0 " (file name)", $0)
+	content($0 " (file name)", $0, "")
 	next
 }
 mode == "files" {
@@ -148,7 +157,7 @@ mode == "files" {
 	ln = 0
 	while ((r = (getline text < f)) > 0) {
 		ln++
-		content(f ":" ln, text)
+		content(f ":" ln, text, "")
 	}
 	close(f)
 	if (r < 0) {
@@ -184,7 +193,7 @@ state == "message" {
 		found(loc, "drop the co-author trailer")
 	if (ci != "true" && low ~ generated_re)
 		found(loc, "drop the line that says what generated the commit")
-	content(loc, $0)
+	content(loc, $0, "")
 	next
 }
 state == "patch" {
@@ -201,7 +210,7 @@ state == "patch" {
 	} else {
 		c = substr($0, 1, 1)
 		if (c == "+") {
-			content("commit " sha " " path ":" line, substr($0, 2))
+			content("commit " sha " " path ":" line, substr($0, 2), path == "scripts/scan.sh" ? owner_email : "")
 			line++
 		} else if (c == " ") {
 			line++
@@ -223,7 +232,7 @@ rules() {
 	mode=$1
 	shift
 	LC_ALL=C awk -v mode="$mode" -v homes="$macos_homes" -v homedir="$homedir" -v login="$login" \
-		-v owner_name="$owner_name" -v owner_email="$owner_email" -v email_re="$email_re" -v sandbox_re="$sandbox_re" \
+		-v owner="$owner" -v owner_email="$owner_email" -v email_re="$email_re" -v sandbox_re="$sandbox_re" \
 		-v coauthor="$coauthor" -v generated="$generated" -v ci="${CI:-}" "$prog" "$@"
 }
 

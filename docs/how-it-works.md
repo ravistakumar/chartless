@@ -242,7 +242,7 @@ start or end is replaced as well, when 20 bytes or more of it are left
 ([adapters.md](adapters.md#secrets-in-the-output)).
 
 `scripts/scan.sh`, which `make check` runs, fails when it finds a macOS home folder path, the home folder or
-login name of whoever runs it, or an email address other than the maintainer's, in the repository's files or in
+login name of whoever runs it, or any email address, in the repository's files or in
 its commits.
 
 ## Results
