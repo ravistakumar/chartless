@@ -16,11 +16,29 @@ type CleanConfig struct {
 	TmpDir    string // $TMPDIR, replaced with $TMP
 	Home      string // the user's home, replaced with ~
 	User      string // the login name, replaced with $USER
+	// Secrets are values replaced with Redacted wherever they stand, such as a real agent's sign-in
+	// token. A value shorter than minSecret bytes is skipped: replacing it would damage ordinary text.
+	Secrets []string
 }
+
+// Redacted stands in for a secret value in cleaned text.
+const Redacted = "[redacted]"
+
+// minSecret is the length of the shortest value that is replaced as a secret.
+const minSecret = 8
+
+// SecretPiece is the length of the shortest start or end of a secret that is replaced when the rest of
+// the secret is missing. Text is sometimes cut before it reaches the cleaner: a long name in a shortcut's
+// details, the end of an agent's error output, a checker's note. A cut through a secret leaves its start or
+// its end, and the whole value is then nowhere to be found.
+const SecretPiece = 20
 
 // Cleaner replaces private details in text. It is safe for use by several goroutines at once.
 //
 // It replaces, in this order:
+//   - the configured secret values, wherever they stand, with Redacted, the longest first; and of a
+//     secret at least two SecretPiece long, also its start or its end alone, when SecretPiece bytes or
+//     more of it are there;
 //   - the configured folders, at the start of a path and ending at a path's end (so `/tmp/ws` is not
 //     found in `/tmp/ws-other`), the longest first, so that a workspace inside $TMPDIR becomes $TASK;
 //     each as written, without a trailing slash, with or without the `/private` that macOS puts before
@@ -31,8 +49,9 @@ type CleanConfig struct {
 //   - every email address, with `<email>`;
 //   - the login name as a word, with $USER.
 type Cleaner struct {
-	cfg   CleanConfig
-	paths []replacement // the configured folders in every spelling, longest first
+	cfg     CleanConfig
+	paths   []replacement // the configured folders in every spelling, longest first
+	secrets []string      // the configured secret values that are long enough, longest first
 }
 
 type replacement struct {
@@ -50,6 +69,12 @@ func NewCleaner(cfg CleanConfig) *Cleaner {
 		}
 	}
 	sort.SliceStable(c.paths, func(i, j int) bool { return len(c.paths[i].old) > len(c.paths[j].old) })
+	for _, s := range cfg.Secrets {
+		if len(s) >= minSecret {
+			c.secrets = append(c.secrets, s)
+		}
+	}
+	sort.SliceStable(c.secrets, func(i, j int) bool { return len(c.secrets[i]) > len(c.secrets[j]) })
 	return c
 }
 
@@ -85,6 +110,10 @@ func (c *Cleaner) String(s string) string {
 	var user string
 	if c != nil {
 		paths, user = c.paths, c.cfg.User
+		// First, so that a secret that holds a path or a name goes whole.
+		for _, secret := range c.secrets {
+			s = redactSecret(s, secret)
+		}
 	}
 	if len(paths) > 0 {
 		s = rewrite(s, func(s string, i int) (int, string, bool) {
@@ -108,6 +137,65 @@ func (c *Cleaner) String(s string) string {
 		s = replaceWord(s, user, "$USER")
 	}
 	return s
+}
+
+// redactSecret replaces secret in s with Redacted: the whole value wherever it stands, and for a secret
+// at least two SecretPiece long also what a cut leaves of it, which is its start or its end.
+func redactSecret(s, secret string) string {
+	s = strings.ReplaceAll(s, secret, Redacted)
+	if len(secret) < 2*SecretPiece {
+		return s
+	}
+	return redactEnds(redactStarts(s, secret), secret)
+}
+
+// redactStarts replaces every run of bytes in s that is the start of secret and SecretPiece bytes or more
+// long.
+func redactStarts(s, secret string) string {
+	head := secret[:SecretPiece]
+	if !strings.Contains(s, head) {
+		return s
+	}
+	var b strings.Builder
+	for {
+		i := strings.Index(s, head)
+		if i < 0 {
+			break
+		}
+		n := SecretPiece
+		for i+n < len(s) && n < len(secret) && s[i+n] == secret[n] {
+			n++
+		}
+		b.WriteString(s[:i])
+		b.WriteString(Redacted)
+		s = s[i+n:]
+	}
+	b.WriteString(s)
+	return b.String()
+}
+
+// redactEnds replaces every run of bytes in s that is the end of secret and SecretPiece bytes or more long.
+func redactEnds(s, secret string) string {
+	tail := secret[len(secret)-SecretPiece:]
+	if !strings.Contains(s, tail) {
+		return s
+	}
+	var b strings.Builder
+	for {
+		i := strings.Index(s, tail)
+		if i < 0 {
+			break
+		}
+		from := i
+		for k := len(secret) - SecretPiece - 1; from > 0 && k >= 0 && s[from-1] == secret[k]; k-- {
+			from--
+		}
+		b.WriteString(s[:from])
+		b.WriteString(Redacted)
+		s = s[i+SecretPiece:]
+	}
+	b.WriteString(s)
+	return b.String()
 }
 
 // Bytes cleans a byte slice, such as an agent's raw JSON-lines output.

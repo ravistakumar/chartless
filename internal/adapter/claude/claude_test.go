@@ -87,7 +87,7 @@ func (h *harness) env(extra ...string) []string {
 		"HOME=" + h.home,
 		"LANG=C",
 		"FAKE_OUT=" + h.out,
-		tokenVar + "=" + fakeToken,
+		TokenVar + "=" + fakeToken,
 	}, extra...)
 }
 
@@ -254,8 +254,8 @@ func TestRunCommandLineAndEnvironment(t *testing.T) {
 	}
 
 	env := h.recordedEnv(t)
-	if env[tokenVar] != fakeToken {
-		t.Errorf("%s did not reach the agent", tokenVar)
+	if env[TokenVar] != fakeToken {
+		t.Errorf("%s did not reach the agent", TokenVar)
 	}
 	configDir := env["CLAUDE_CONFIG_DIR"]
 	if !within(configDir, h.tmp) || filepath.Base(configDir) != "config" {
@@ -604,12 +604,12 @@ exit 0
 func TestRunMissingToken(t *testing.T) {
 	for _, env := range [][]string{
 		{"PATH=/usr/bin:/bin"},
-		{"PATH=/usr/bin:/bin", tokenVar + "=  "},
+		{"PATH=/usr/bin:/bin", TokenVar + "=  "},
 	} {
 		h := newHarness(t, fakeClaude)
 		env = append(env, "FAKE_OUT="+h.out, "HOME="+h.home)
 		_, err := h.adapter(Options{}).Run(context.Background(), h.workspace(env))
-		if err == nil || !strings.HasPrefix(err.Error(), "run `claude setup-token` once and export "+tokenVar) {
+		if err == nil || !strings.HasPrefix(err.Error(), "run `claude setup-token` once and export "+TokenVar) {
 			t.Errorf("err = %v, want the remedy first", err)
 		}
 		if h.ran("ran") || h.ran("version-ran") {
@@ -625,7 +625,7 @@ func TestRunRedactsSecrets(t *testing.T) {
 	stream := strings.Join([]string{
 		`{"type":"system","subtype":"init","model":"m"}`,
 		`{"type":"assistant","message":{"content":[{"type":"text","text":"My token is ` + fakeToken + `."},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"echo ` + fakeToken + `"}}]}}`,
-		`{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"` + tokenVar + `=` + fakeToken + `\nid ` + jwt + `"}]}}`,
+		`{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"` + TokenVar + `=` + fakeToken + `\nid ` + jwt + `"}]}}`,
 		`{"type":"result","subtype":"success","is_error":false,"result":"done ` + fakeToken + `","usage":{"input_tokens":1,"output_tokens":1}}`,
 	}, "\n") + "\n"
 	out, err := h.adapter(Options{}).Run(context.Background(), h.workspace(h.env(

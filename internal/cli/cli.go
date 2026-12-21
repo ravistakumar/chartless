@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ravistakumar/chartless/internal/adapter/claude"
 	"github.com/ravistakumar/chartless/internal/agent"
 	"github.com/ravistakumar/chartless/internal/library"
 	"github.com/ravistakumar/chartless/internal/transcript"
@@ -238,7 +239,20 @@ func (a *app) login() string {
 
 // cleanConfig names the private details to keep out of results.
 func (a *app) cleanConfig() transcript.CleanConfig {
-	return transcript.CleanConfig{Repo: a.repo, Work: a.work, TmpDir: a.tmpDir(), Home: a.home(), User: a.login()}
+	return transcript.CleanConfig{Repo: a.repo, Work: a.work, TmpDir: a.tmpDir(), Home: a.home(), User: a.login(), Secrets: a.secrets()}
+}
+
+// secrets returns the credentials that an adapter hands to a real agent: Claude Code's sign-in token, when
+// it is set. The adapter replaces it in the agent's own output. The cleaner replaces it in everything the
+// runner stores, so that a token the agent wrote into its answer stays out of the results too.
+func (a *app) secrets() []string {
+	var out []string
+	for _, name := range []string{claude.TokenVar} {
+		if v := strings.TrimSpace(a.getenv(name)); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 func (a *app) progress(format string, args ...any) {

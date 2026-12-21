@@ -149,6 +149,82 @@ func TestNilCleaner(t *testing.T) {
 	}
 }
 
+// TestCleanerSecrets: a secret value, such as an agent's sign-in token, is replaced wherever it stands, also
+// inside a word, a path and JSON; a value too short to be a secret is left alone.
+func TestCleanerSecrets(t *testing.T) {
+	const secret = "test-token-0123456789"
+	cfg := macConfig()
+	cfg.Secrets = []string{"", "short", secret, secret + "-and-more"}
+	c := NewCleaner(cfg)
+	tests := []struct{ in, want string }{
+		{"export T=" + secret, "export T=" + Redacted},
+		{"x" + secret + "y and " + secret, "x" + Redacted + "y and " + Redacted},
+		// the longest secret first, so that none is left in part
+		{secret + "-and-more", Redacted},
+		{home + "/" + secret + "/f", "~/" + Redacted + "/f"},
+		{`{"text":"` + secret + `"}`, `{"text":"` + Redacted + `"}`},
+		{"a short word stays", "a short word stays"},
+	}
+	for _, tt := range tests {
+		if got := c.String(tt.in); got != tt.want {
+			t.Errorf("String(%q)\n got %q\nwant %q", tt.in, got, tt.want)
+		}
+	}
+	if got := string(c.Bytes([]byte("-- " + secret + "\n"))); got != "-- "+Redacted+"\n" {
+		t.Errorf("Bytes: %q", got)
+	}
+	evs := c.Events([]Event{{Kind: KindTool, Tool: "Bash", Command: "echo " + secret, Text: secret}})
+	if evs[0].Command != "echo "+Redacted || evs[0].Text != Redacted {
+		t.Errorf("Events: %+v", evs[0])
+	}
+	// With no secret configured the same text stays as it is.
+	if got := NewCleaner(macConfig()).String("echo " + secret); got != "echo "+secret {
+		t.Errorf("no secret configured: %q", got)
+	}
+}
+
+// Text is sometimes cut before it reaches the cleaner: a long name in a shortcut's details, the end of an
+// agent's error output, a checker's note. A cut through a secret leaves its start or its end, and the
+// whole value is then nowhere to be found.
+func TestCleanerSecretPieces(t *testing.T) {
+	const secret = "test-token-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ" // 59 bytes
+	n := len(secret)
+	c := NewCleaner(CleanConfig{Secrets: []string{secret}})
+	tests := []struct{ name, in, want string }{
+		{"the whole value", "a " + secret + " b", "a " + Redacted + " b"},
+		{"its start, cut", "line 1: axiom " + secret[:40] + "…", "line 1: axiom " + Redacted + "…"},
+		{"its start, at the end of the text", "axiom " + secret[:SecretPiece], "axiom " + Redacted},
+		{"its start, then other text", secret[:25] + "XYZ", Redacted + "XYZ"},
+		{"a start one byte too short stays", "axiom " + secret[:SecretPiece-1] + "…", "axiom " + secret[:SecretPiece-1] + "…"},
+		{"its end, cut", "the agent's error output: " + secret[n-40:] + " rest", "the agent's error output: " + Redacted + " rest"},
+		{"its end, at the start of the text", secret[n-SecretPiece:] + " rest", Redacted + " rest"},
+		{"its end, after other text", "XYZ" + secret[n-25:], "XYZ" + Redacted},
+		{"an end one byte too short stays", secret[n-SecretPiece+1:] + " rest", secret[n-SecretPiece+1:] + " rest"},
+		{"a start and an end", secret[:25] + "… and …" + secret[n-25:], Redacted + "… and …" + Redacted},
+		{"a start right before an end", secret[:30] + secret[n-30:], Redacted + Redacted},
+		{"two starts", secret[:22] + "|" + secret[:40], Redacted + "|" + Redacted},
+		{"two ends", secret[n-22:] + "|" + secret[n-40:], Redacted + "|" + Redacted},
+		{"a start, the whole value, an end", secret[:21] + " " + secret + " " + secret[n-21:], Redacted + " " + Redacted + " " + Redacted},
+		{"a piece from the middle stays", secret[10:40], secret[10:40]},
+	}
+	for _, tt := range tests {
+		if got := c.String(tt.in); got != tt.want {
+			t.Errorf("%s: String(%q)\n got %q\nwant %q", tt.name, tt.in, got, tt.want)
+		}
+	}
+	// A value under two pieces long is replaced whole or not at all.
+	const short = "test-token-0123456789-abcdefghijklmnop" // 38 bytes
+	cs := NewCleaner(CleanConfig{Secrets: []string{short}})
+	for _, in := range []string{short[:30] + "…", "…" + short[len(short)-30:]} {
+		if got := cs.String(in); got != in {
+			t.Errorf("a short secret's piece: String(%q) = %q, want it unchanged", in, got)
+		}
+	}
+	if got := cs.String("x " + short); got != "x "+Redacted {
+		t.Errorf("a short secret, whole: %q", got)
+	}
+}
+
 func TestCleanerBytes(t *testing.T) {
 	c := NewCleaner(macConfig())
 	if got := c.Bytes(nil); got != nil {

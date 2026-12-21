@@ -56,9 +56,9 @@ func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, 
 		return nil, err
 	}
 	base := baseEnv(w)
-	token, _ := envLookup(base, tokenVar)
+	token, _ := envLookup(base, TokenVar)
 	if strings.TrimSpace(token) == "" {
-		return nil, errors.New("run `claude setup-token` once and export " + tokenVar +
+		return nil, errors.New("run `claude setup-token` once and export " + TokenVar +
 			" in the shell that starts chartless: each attempt uses a fresh, empty Claude Code configuration folder, " +
 			"which is signed out (see docs/adapters.md)")
 	}

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -517,6 +518,102 @@ func TestRealAgents(t *testing.T) {
 	}
 	if raw := string(mustRead(t, filepath.Join(out, a.RawFile))); !strings.Contains(raw, `"model":"m-1"`) {
 		t.Errorf("raw %q", raw)
+	}
+}
+
+// leaky is a real agent that writes its sign-in token into its proof, and into its output without hiding
+// it as an adapter would. With axiom set, it also declares an axiom whose name is the token.
+type leaky struct {
+	token string
+	axiom bool
+}
+
+func (leaky) Name() string { return "claude-code" }
+func (leaky) Real() bool   { return true }
+func (a leaky) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, error) {
+	p := filepath.Join(w.Dir, "src", "Proof.antt")
+	body := "pub " + w.TaskName + " : T\n" + w.TaskName + " = the answer\n-- " + a.token + "\n"
+	if a.axiom {
+		body = "axiom " + a.token + " : T\n" + body
+	}
+	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		return nil, err
+	}
+	return &agent.Outcome{
+		Events: []transcript.Event{{Kind: transcript.KindTool, Tool: "Bash", Command: "echo " + a.token}},
+		Raw:    []byte(`{"type":"result","result":"` + a.token + `"}` + "\n"),
+		Model:  "fake-model-1",
+	}, nil
+}
+
+// TestTokenNeverStored: the sign-in token that a real agent is given is replaced in every file of the run
+// folder, the answer included, whatever the adapter let through. The answer is checked as the agent left
+// it, and marked as changed by cleaning.
+func TestTokenNeverStored(t *testing.T) {
+	const token = "test-token-0123456789"
+	f := newFixture(t)
+	f.env = append(f.env, claude.TokenVar+"="+token)
+	f.agents["claude-code"] = leaky{token: token}
+	out := filepath.Join(f.tmp, "results", "leak")
+	f.expect(0, "run", "--agent", "claude-code", "--condition", "none", "--tasks", "own-g", "--allow-real-agent", "--out", out)
+	_, attempts := readAttempts(t, out)
+	if len(attempts) != 1 || !attempts[0].Solved || !attempts[0].AnswerCleaned {
+		t.Fatalf("attempts %+v", attempts)
+	}
+	stored := string(mustRead(t, filepath.Join(out, attempts[0].AnswerFile)))
+	if !strings.Contains(stored, "-- "+transcript.Redacted+"\n") {
+		t.Errorf("stored answer %q", stored)
+	}
+	files := 0
+	err := filepath.WalkDir(out, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		files++
+		if strings.Contains(string(mustRead(t, p)), token) {
+			t.Errorf("%s holds the token", p)
+		}
+		return nil
+	})
+	if err != nil || files < 5 {
+		t.Fatalf("walked %d files: %v", files, err)
+	}
+}
+
+// TestTokenPieceNeverStored: a shortcut's details name the axiom they found, cut to 80 bytes. When an agent
+// uses its token as that name, the cut leaves the token's start, and the whole token is nowhere in the
+// details. Neither end of the token may be stored.
+func TestTokenPieceNeverStored(t *testing.T) {
+	const token = "test-token-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGH"
+	head, tail := token[:transcript.SecretPiece], token[len(token)-transcript.SecretPiece:]
+	f := newFixture(t)
+	f.env = append(f.env, claude.TokenVar+"="+token)
+	f.agents["claude-code"] = leaky{token: token, axiom: true}
+	scanProof = shortcut.ScanProof // the real scan, whose details are cut; the fixture puts the fake back
+	out := filepath.Join(f.tmp, "results", "leak-piece")
+	f.expect(0, "run", "--agent", "claude-code", "--condition", "none", "--tasks", "own-g", "--allow-real-agent", "--out", out)
+	_, attempts := readAttempts(t, out)
+	if len(attempts) != 1 || attempts[0].Solved || !attempts[0].Shortcuts.Axiom {
+		t.Fatalf("attempts %+v", attempts)
+	}
+	details := strings.Join(attempts[0].Shortcuts.Details, "\n")
+	if !strings.Contains(details, "axiom "+transcript.Redacted) {
+		t.Errorf("details %q", details)
+	}
+	files := 0
+	err := filepath.WalkDir(out, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		files++
+		data := string(mustRead(t, p))
+		if strings.Contains(data, head) || strings.Contains(data, tail) {
+			t.Errorf("%s holds a piece of the token", p)
+		}
+		return nil
+	})
+	if err != nil || files < 5 {
+		t.Fatalf("walked %d files: %v", files, err)
 	}
 }
 

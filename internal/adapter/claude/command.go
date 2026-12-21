@@ -11,8 +11,9 @@ import (
 )
 
 const (
-	// tokenVar holds the user's sign-in token, made once with `claude setup-token`.
-	tokenVar = "CLAUDE_CODE_OAUTH_TOKEN"
+	// TokenVar is the environment variable that holds the user's sign-in token, made once with
+	// `claude setup-token`. The runner reads it too, to keep the token out of everything it stores.
+	TokenVar = "CLAUDE_CODE_OAUTH_TOKEN"
 	// defaultMaxTurns matches the limit of the pilot's small run (docs/pilot.md).
 	defaultMaxTurns = 60
 	// minVersion is the first version that knows permissions.blockReadsOutsideWorkingDirectories.
@@ -169,7 +170,7 @@ func buildArgs(prompt, model string, maxTurns int, l layout) []string {
 // self-update (which would change the agent between attempts), telemetry and error reports.
 func buildEnv(base []string, dir, configDir string) []string {
 	env := envWithout(base, func(name string) bool {
-		if name == tokenVar {
+		if name == TokenVar {
 			return false
 		}
 		upper := strings.ToUpper(name)
