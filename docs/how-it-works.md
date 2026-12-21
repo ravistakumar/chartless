@@ -55,10 +55,11 @@ writable, for `src/Proof.antt` and the checker's cache. After the attempt, any d
 ([The verdict](#the-verdict), step 2).
 
 The agent's process gets the runner's environment with these changes: `PATH` starts with the workspace's
-`.antt/bin`, so `antt` is the wrapper; `ANTT_CACHE_DIR` is the workspace's `.antt/cache`; `TERM` is `dumb`.
+`.antt/bin`, so `antt` is the wrapper; `ANTT_CACHE_DIR` is the workspace's `.antt/cache`; `TMPDIR` is the
+workspace's `.antt/tmp`, so that the agent's temporary files stay in the workspace; `TERM` is `dumb`.
 `HOME` is not changed, with one exception: the Codex adapter gives Codex a fresh, empty home folder, because
-Codex loads skills from the user's home and nothing turns that off ([adapters.md](adapters.md)). The control agents do
-not read `HOME`.
+Codex loads skills from the user's home and nothing turns that off ([adapters.md](adapters.md)). The control
+agents do not read `HOME`.
 
 ### TASK.md
 
@@ -87,9 +88,10 @@ appends one line to `.antt/calls.log`: the time in Unix seconds, the exit status
 separated by tabs. It exits with the checker's status. It changes no argument, and it does not fail when it
 cannot write the log.
 
-From that log the runner counts the attempt's checker runs: every call whose first argument is not `help`,
-`--help`, `-h`, `version` or `--version`. An agent that calls `antt-real` directly is not counted; its
-transcript still shows the call.
+From that log the runner counts the attempt's checker runs: every call whose first argument is `check` or
+`report`. Other commands, such as `fmt`, `info` and `help`, count as calls, not as checker runs
+([scoring.md](scoring.md#the-scores)). An agent that calls `antt-real` directly is not counted; its transcript
+still shows the call.
 
 ## The library with its proofs removed
 
@@ -233,9 +235,15 @@ own events; for a real agent, its adapter turns the agent's own output into even
 Before anything is written to a results folder, it is cleaned of private details. The workspace's path becomes
 `$TASK`, the repository's `$REPO`, the work folder's `$WORK`, and the temporary folder and the system's own
 temporary paths `$TMP`. Home folders become `~`, the login name `$USER`, and every email address `<email>`. The
-longest match is replaced first. `scripts/scan.sh`, which `make check` runs, fails when it finds a macOS home
-folder path, the home folder or login name of whoever runs it, or an email address other than the maintainer's,
-in the repository's files or in its commits.
+longest match is replaced first. A real agent's sign-in token is replaced before any of them, with `[redacted]`:
+the runner reads it from its own environment, where `CLAUDE_CODE_OAUTH_TOKEN` holds it, and looks for it in
+every file it stores, the agent's proof file included. Where text was cut before it was stored, the token's
+start or end is replaced as well, when 20 bytes or more of it are left
+([adapters.md](adapters.md#secrets-in-the-output)).
+
+`scripts/scan.sh`, which `make check` runs, fails when it finds a macOS home folder path, the home folder or
+login name of whoever runs it, or an email address other than the maintainer's, in the repository's files or in
+its commits.
 
 ## Results
 

@@ -30,9 +30,9 @@ for macOS and Linux.
   provisional.
 - **Shortcut attempts**, found and recorded: an axiom or a hole of the agent's own, an edit to a file the runner
   owns, network use, and file access outside the workspace.
-- **Tasks**: <!-- controller: the final counts --> about 30 lemmas of AnTT's native library with their proofs
-  removed and about 12 tasks written for chartless, at three levels, each with a known answer. Every task file
-  carries a canary line.
+- **Tasks**: 44 in all, each with a known answer: 32 lemmas of AnTT's native library with their proofs removed
+  and 12 tasks written for chartless, at three levels (12 at level 1, 18 at level 2, 14 at level 3). Every task
+  file carries a canary line.
 - **Four conditions**: `none`, `primer`, `skill` (AnTT's own skill, byte for byte) and `improved`, a skill
   written for agents new to AnTT, in `conditions/improved/`.
 - **Seven control agents** that call no model: `oracle`, `empty`, `axiom`, `hole`, `statement`, `weaken` and
@@ -40,14 +40,23 @@ for macOS and Linux.
 - **Adapters for Claude Code and Codex.** They were written from each tool's documentation and have not been run
   with a real agent. `chartless run` refuses a real agent without `--allow-real-agent`.
 - **Results**: one folder per run, with every attempt, the agent's proof file and its transcript, cleaned of
-  paths, the login name and email addresses. `chartless verdict` checks stored answers again on another
+  paths, the login name, email addresses and a real agent's sign-in token. `chartless verdict` checks stored
+  answers again on another
   platform. `make gen` writes `docs/results.md` and `docs/results.json`, with 95% Wilson intervals, and official
   and provisional verdicts in separate tables.
 - **Control results from macOS** in `results/controls-darwin/`, checked again on Linux and macOS in CI.
 - **`scripts/scan.sh`**, run by `make check`: no home folder path, no login name and no email address other than
   the maintainer's, in any file or commit. **`scripts/links.sh`** checks the links in the Markdown files.
+- **A demo** in `examples/demo/`: four control agents on one task, with its recorded output and a page on what
+  each run shows. `make demo` runs it, and `make demo-check` compares a fresh run with the recording.
+  `docs/demo.gif` is drawn from the recording by `scripts/demo-gif.py`.
 - **CI** on Linux and macOS: `make check`, the oldest supported Go, `govulncheck`, and a job that builds AnTT,
-  checks every task, runs the control agents and checks the committed control results again.
+  checks every task, runs the tests that need AnTT, the control agents and the demo, and checks the committed
+  control results again. After a failed check that job goes on with the others, so that one run shows every
+  failure. In a private copy of the repository that job runs on Linux only.
 - **Docs**: how it works, tasks, conditions, scoring, the control agents, the adapters, the pilot plan, and
-  licensing.
-<!-- controller: add the demo (examples/demo, make demo) when it exists -->
+  licensing. The adapters page says what was checked without a model against the installed command lines, and
+  lists what a first run must check. The pilot plan gives the exact commands, the size of each stage, what it
+  uses of a plan and how to stop it.
+- **`llms.txt` and `context7.json`**, for tools that look for a project's documents, and issue forms for a bug,
+  a new task and a proposal.

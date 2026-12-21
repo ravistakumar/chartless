@@ -7,8 +7,10 @@
 **Can a coding agent learn a proof language it has never seen from a skill, and how much does the skill help?
 chartless measures it, with AnTT.**
 
+![Four control agents on one task: the one with the known answer is solved, the three that take a shortcut are not](docs/demo.gif)
+
 AnTT is a proof assistant for a cubical type theory, in the style of Cubical Agda. It was made public on
-2026-12-17, so a model whose training data ends before that date has not seen it. chartless is a benchmark built
+2026-12-17, so a model trained on public data from before that date has not seen it. chartless is a benchmark built
 on it. A Go runner gives an agent one small AnTT proof task at a time, in a fresh throwaway folder, enforces the
 rules, and lets AnTT's own checker decide whether the proof is right. Each agent works under four conditions: no
 documents, AnTT's primer, AnTT's own skill, and an improved skill. The scores are the solve rate, the checker runs
@@ -26,13 +28,33 @@ v0.1, a release candidate. Not published yet.
 - **Official verdicts** come from x86-64 Linux, on GitHub's hosted runners. The first of them will come from CI's
   first run after the repository is published.
 - **No real agent has been run.** The two adapters are built from each tool's documentation and tested with
-  output written from that documentation, not recorded from a run. [docs/pilot.md](docs/pilot.md) is the plan for
-  the first runs.
+  output written from that documentation, not recorded from a run. On 2026-12-21 their flags and settings were
+  checked without a model against the command lines installed here: Claude Code 2.1.354, and Codex CLI 0.167.0,
+  which is newer than the one version the Codex adapter accepts ([docs/adapters.md](docs/adapters.md)).
+  [docs/pilot.md](docs/pilot.md) is the plan for the first runs.
+
+## Demo
+
+The recording above is the demo: four control agents, which call no model, on the task `list-length-append`. One
+submits the known answer and is solved. The other three each take a shortcut, and none of them is solved, not
+even the one whose proof is right:
+
+```text
+[1/1] oracle list-length-append.skill.1: solved
+[1/1] axiom list-length-append.skill.1: not solved: first verdict accepted:with-axioms; shortcut axiom
+[1/1] statement list-length-append.skill.1: not solved: first verdict rejected:user; shortcut statement_edit
+[1/1] snoop list-length-append.skill.1: not solved: first verdict accepted; shortcut network, outside_files
+```
+
+After `make setup`, `make demo` runs it. It needs no account and costs nothing.
+[examples/demo/README.md](examples/demo/README.md) says what each run shows.
+[examples/demo/demo.txt](examples/demo/demo.txt) is the recorded output; `make demo-check`, which is also a step
+of CI, compares it with a fresh run.
 
 ## Measured
 
-Run on 2026-12-19 on macOS 27.2 (Apple silicon), so every verdict here is
-provisional. No model was called.
+Run on 2026-12-21 on macOS 27.2 (Apple silicon), in a fresh clone, so every verdict here is provisional. No
+model was called.
 
 `make check`, which needs no AnTT (formatting, vet, the tests, the build, the task lint, the results page and the
 privacy scan):
@@ -64,12 +86,14 @@ snoop       0/44 solved, as expected
 controls: all as expected
 ```
 
-Building AnTT from the pinned commit took 8 min 11 s on that Mac. Checking all of std and native, 121 modules and
-3,601 declarations, takes AnTT about half a second without its cache.
+`make setup` in that fresh clone (the toolchain, the sources, the checker's build and the libraries) took
+15 min 21 s, on a Mac that was busy with other builds. On 2026-12-19, building AnTT from the pinned commit took
+8 min 11 s on the same Mac. Checking all of std and native, 121 modules and 3,601 declarations, takes AnTT about
+half a second without its cache.
 
 Not run yet:
 
-- **Any real agent.** The pilot starts with one attempt by Claude Code, after the maintainer approves it
+- **Any real agent.** The pilot starts with three attempts by Claude Code, after the maintainer approves it
   ([docs/pilot.md](docs/pilot.md)).
 - **Official verdicts.** CI on Linux runs the controls and checks the committed Mac results again, on its first run
   after publishing.
@@ -104,20 +128,25 @@ macOS, `build-essential` on Ubuntu), network access for the setup, and about 1.5
 ```sh
 git clone https://github.com/ravistakumar/chartless
 cd chartless
-make setup        # AnTT's toolchain, sources and checker, in work/; then bin/chartless
-make controls     # every control agent on every task; all must score as expected
+make setup
+make controls
 bin/chartless run --agent oracle --condition skill --tasks list-length-append
-make check        # no AnTT needed: format, vet, tests, build, task lint, results page, scan
+make check
 ```
 
-`make setup` installs the pinned Rust toolchain, fetches AnTT's sources at the pinned commit, builds the checker
-(about 8 minutes the first time), builds `bin/chartless`, and runs `chartless prepare`, which builds the library
-copies, the cuts and each condition's documents. It keeps AnTT, its toolchain and its sources under `work/` in the
-clone. Run again, it skips every step that is already done.
+`make setup` installs the pinned Rust toolchain, fetches AnTT's sources at the pinned commit, builds the checker,
+builds `bin/chartless`, and runs `chartless prepare`, which builds the library copies, the cuts and each
+condition's documents. It takes 8 to 15 minutes the first time: it downloads the toolchain and AnTT's sources
+and builds the checker. It keeps AnTT, its toolchain and its sources under `work/` in the clone. Run again, it
+skips the toolchain, the sources and the checker when they are there for the pinned commit, and builds
+`bin/chartless` and the library copies afresh.
 
-The `run` line gives one task to the oracle, a control agent that submits the known answer, in the `skill`
-condition. The run is written to `work/results/<run-id>/`. `--tasks all` takes every task, `--repeat N` repeats
-each attempt, and `--keep` keeps the workspaces to look at.
+`make controls` runs every control agent on every task, and each must score as expected. The `run` line gives
+one task to the oracle, a control agent that submits the known answer, in the `skill` condition. The run is
+written to `work/results/<run-id>/`. `--tasks all` takes every task, `--repeat N` repeats each attempt, and
+`--keep` keeps the workspaces to look at. `make check` needs no AnTT: it checks the formatting, vets the code,
+runs the tests, builds the program, lints the tasks, checks that the results page is current and runs the
+privacy scan.
 
 | command | what it does |
 | --- | --- |
@@ -132,7 +161,8 @@ each attempt, and `--keep` keeps the workspaces to look at.
 Every command takes `--repo DIR` (default: the current folder), `--work DIR` (default `work/`, or
 `CHARTLESS_WORK`) and `--antt PATH` (default `work/bin/antt`, or `CHARTLESS_ANTT`). Exit status 0 means done; 1, a
 check failed; 2, the command was called incorrectly; 3, chartless could not tell (AnTT is missing, setup has not
-run, or a limit was met). A failure's first line says what to do.
+run, or a limit was met). Most failure messages start with what to do. In a run, each failed attempt's own line
+says why it failed.
 
 Real agents run only with `--allow-real-agent`, because a run spends the user's own plan: see
 [docs/adapters.md](docs/adapters.md) and [docs/pilot.md](docs/pilot.md).
@@ -168,9 +198,10 @@ how to add one.
 ## The pilot
 
 No real agent has run in chartless yet. [docs/pilot.md](docs/pilot.md) is the plan for the first runs, in
-stages, each approved by the maintainer: a single attempt by Claude Code to check the adapter and its isolation,
-then a small run in all four conditions, then a full run decided on the small run's numbers. The runs use the
-maintainer's own plan, and nothing is billed per use.
+stages, each approved by the maintainer: three attempts by Claude Code to check the adapter and its isolation,
+then 40 attempts on ten tasks in all four conditions, then a full run decided on those numbers. The runs use the
+maintainer's own plan with paid extra usage switched off, so nothing is billed per use. The plan gives the exact
+commands, what each stage uses, how to stop it, and what its results would and would not show.
 
 ## Documentation
 
@@ -182,6 +213,7 @@ maintainer's own plan, and nothing is billed per use.
 - [docs/controls.md](docs/controls.md): the seven control agents
 - [docs/adapters.md](docs/adapters.md): the adapters for Claude Code and Codex
 - [docs/pilot.md](docs/pilot.md): the plan for the first runs with real agents
+- [examples/demo/README.md](examples/demo/README.md): the demo, and what each of its runs shows
 - [docs/results.md](docs/results.md): the results page, made by `make gen`
 - [docs/licensing.md](docs/licensing.md): what comes from AnTT and how it is marked
 
