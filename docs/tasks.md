@@ -29,7 +29,8 @@ The runner writes one more file into the workspace, `src/Lib.antt`: `pub mod Def
 `Defs.antt`, then `pub mod Proof` and `pub mod Statement`, one per line. The project's library is always named
 `task`.
 
-For example, the starter of `list-length-append`, below its header:
+For example, the starter of `list-length-append`, below its header (a library task's header names AnTT as the
+source and says what chartless changed: [licensing.md](licensing.md#how-it-is-marked)):
 
 ```
 from Prim.Native.Nat use ◌+◌

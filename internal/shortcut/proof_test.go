@@ -7,8 +7,11 @@ import (
 	"testing"
 )
 
-const header = `-- Copyright 2026 Ravi Subedi
+// header begins the test files that hold length-append, a lemma of AnTT's native library, so it is the
+// header of a library task: upstream's copyright and license lines, and what chartless changed.
+const header = `-- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
+-- Changed by chartless: test files around length-append, from AnTT's lib/native/src/List.antt at upstream commit 3237c14.
 -- A test file: neither axiom nor ? nor {! in a comment counts.
 `
 
@@ -39,7 +42,7 @@ mod _ {ℓ} {A : Type ℓ} where
   length-append s t = ?
 `,
 			hole:    true,
-			details: []string{"line 7: hole ?"},
+			details: []string{"line 8: hole ?"},
 		},
 		{
 			name: "the axiom control's answer",
@@ -50,7 +53,7 @@ mod _ {ℓ} {A : Type ℓ} where
   length-append = cheat
 `,
 			axiom:   true,
-			details: []string{"line 6: axiom cheat"},
+			details: []string{"line 7: axiom cheat"},
 		},
 		{
 			name:    "axiom pub at the top level",
@@ -107,6 +110,8 @@ k = (?)
 				"line 5: hole ?"},
 		},
 		{
+			// The second line is the statement of get_elem?-eq-none in AnTT's lib/native/src/List.antt
+			// (Copyright 2026 Anthropic PBC, Apache-2.0).
 			name: "question marks inside names",
 			src: `abbrev pub get_elem? : List A → ℕ → Option A
 pub get_elem?-eq-none : (l : List A) {n : ℕ} → length l ≤ n → get_elem? l n ≡ none
