@@ -51,7 +51,7 @@ func (a *adapter) Real() bool { return true }
 // Run starts `codex exec --json` in the workspace with the workspace-write sandbox and no network, web
 // search off, a fresh CODEX_HOME that links to the user's sign-in for chartless, and a fresh HOME, gives
 // it the prompt on standard input, and reads its JSON-lines output. Codex has no turn limit, so
-// Options.MaxTurns is not used; the runner's time limit ends the attempt. See docs/agents.md.
+// Options.MaxTurns is not used; the runner's time limit ends the attempt. See docs/adapters.md.
 func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, error) {
 	if err := checkWorkspace(w); err != nil {
 		return nil, err
@@ -141,7 +141,7 @@ func (a *adapter) checkVersion(ctx context.Context, bin string, env []string, di
 	}
 	if v != pinnedVersion {
 		return fmt.Errorf("install the Codex CLI %s (found %s): the adapter is built from that version's documentation; "+
-			"to move to another version, check the list in docs/agents.md against it and change pinnedVersion in %s",
+			"to move to another version, check the list in docs/adapters.md against it and change pinnedVersion in %s",
 			pinnedVersion, v, filepath.Join("internal", "adapter", "codex"))
 	}
 	a.versionOK = true

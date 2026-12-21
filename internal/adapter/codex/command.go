@@ -24,7 +24,7 @@ func loginFolder(env []string, workspace string) (string, error) {
 	dir, _ := envLookup(env, loginVar)
 	remedy := "sign in to Codex for chartless once: make a folder outside the repository, put " +
 		"`cli_auth_credentials_store = \"file\"` in its config.toml, run `CODEX_HOME=<folder> codex login`, " +
-		"and export " + loginVar + "=<folder> (see docs/agents.md)"
+		"and export " + loginVar + "=<folder> (see docs/adapters.md)"
 	switch {
 	case strings.TrimSpace(dir) == "":
 		return "", errors.New(remedy + ": " + loginVar + " is not set, and a fresh CODEX_HOME is signed out")

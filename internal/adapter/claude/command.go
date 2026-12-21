@@ -65,7 +65,7 @@ func writeLayout(tmp string, settings []byte) (layout, error) {
 	return l, nil
 }
 
-// The settings file. Keys are those of Claude Code's documentation; docs/agents.md lists the ones whose
+// The settings file. Keys are those of Claude Code's documentation; docs/adapters.md lists the ones whose
 // effect is still to check in the pilot's smoke run.
 type settingsFile struct {
 	Permissions settingsPermissions `json:"permissions"`

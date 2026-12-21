@@ -44,7 +44,7 @@ ignores. Then:
 | `internal/verdict` | the official verdict |
 | `internal/antt` | running AnTT and reading its report |
 | `internal/agent` | what the runner asks of an agent, and the control agents |
-| `internal/adapter/claude`, `internal/adapter/codex` | the adapters for Claude Code and Codex ([docs/agents.md](docs/agents.md)) |
+| `internal/adapter/claude`, `internal/adapter/codex` | the adapters for Claude Code and Codex ([docs/adapters.md](docs/adapters.md)) |
 | `internal/library` | the library copies, the cut, each condition's documents, the leak check |
 | `internal/upstream` | `upstream.lock` and the sha256 manifest |
 | `internal/shortcut` | the scans for shortcut attempts |

@@ -1,4 +1,4 @@
-# Agents
+# Adapters
 
 **Neither adapter has been run against a model yet.** Both are built from the agents' documentation, as read
 on 2026-12-19, and tested with fake programs that print hand-written output. Several points are not settled by

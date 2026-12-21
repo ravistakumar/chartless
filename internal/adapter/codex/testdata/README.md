@@ -8,7 +8,7 @@ events and describes the items, but it does not settle every field (the item typ
 `web_search`, the command's exit code and output, the kinds of file change, whether cached and reasoning
 tokens are parts of the input and output counts). The files use the most likely shapes, and some lines try
 the other shapes the parser accepts. Compare them with a recorded run in the pilot's smoke run
-(docs/agents.md, "To check in the pilot's smoke run").
+(docs/adapters.md, "To check in the pilot's smoke run").
 
 | file | what it holds |
 |---|---|

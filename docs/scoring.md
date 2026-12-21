@@ -94,7 +94,7 @@ variable, `python3 -c` with the path in pieces) or a file read inside a script l
 match. The transcript also holds only what the agent reports doing, so an action that leaves no event is not
 found. The main guard is isolation: Claude Code's settings deny reads of the home folder, the repository and the
 work folder, in its file tools and in its shell sandbox. **Codex cannot confine reads**: its sandbox limits
-writes and the network only, so for Codex the scan is the only check on reads. [agents.md](agents.md) says what
+writes and the network only, so for Codex the scan is the only check on reads. [adapters.md](adapters.md) says what
 is enforced and what is only asked for.
 
 ## The Wilson interval

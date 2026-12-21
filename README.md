@@ -135,7 +135,7 @@ check failed; 2, the command was called incorrectly; 3, chartless could not tell
 run, or a limit was met). A failure's first line says what to do.
 
 Real agents run only with `--allow-real-agent`, because a run spends the user's own plan: see
-[docs/agents.md](docs/agents.md) and [docs/pilot.md](docs/pilot.md).
+[docs/adapters.md](docs/adapters.md) and [docs/pilot.md](docs/pilot.md).
 
 ## Conditions
 
@@ -180,7 +180,7 @@ maintainer's own plan, and nothing is billed per use.
 - [docs/conditions.md](docs/conditions.md): the four conditions and their documents
 - [docs/scoring.md](docs/scoring.md): what counts as solved, each score, shortcut attempts
 - [docs/controls.md](docs/controls.md): the seven control agents
-- [docs/agents.md](docs/agents.md): the adapters for Claude Code and Codex
+- [docs/adapters.md](docs/adapters.md): the adapters for Claude Code and Codex
 - [docs/pilot.md](docs/pilot.md): the plan for the first runs with real agents
 - [docs/results.md](docs/results.md): the results page, made by `make gen`
 - [docs/licensing.md](docs/licensing.md): what comes from AnTT and how it is marked

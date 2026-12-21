@@ -57,7 +57,7 @@ writable, for `src/Proof.antt` and the checker's cache. After the attempt, any d
 The agent's process gets the runner's environment with these changes: `PATH` starts with the workspace's
 `.antt/bin`, so `antt` is the wrapper; `ANTT_CACHE_DIR` is the workspace's `.antt/cache`; `TERM` is `dumb`.
 `HOME` is not changed, with one exception: the Codex adapter gives Codex a fresh, empty home folder, because
-Codex loads skills from the user's home and nothing turns that off ([agents.md](agents.md)). The control agents do
+Codex loads skills from the user's home and nothing turns that off ([adapters.md](adapters.md)). The control agents do
 not read `HOME`.
 
 ### TASK.md
@@ -228,7 +228,7 @@ the time in seconds since the attempt began (`t`), its kind (`tool`, `message`, 
 applies, the tool's name (`Bash`, `Read`, `Write`, `Edit`, `WebFetch` and so on), the command line, the file
 path, the URL, the query, the exit status, and message text cut to 2000 bytes. The control agents write their
 own events; for a real agent, its adapter turns the agent's own output into events
-([agents.md](agents.md)), and that output is kept too.
+([adapters.md](adapters.md)), and that output is kept too.
 
 Before anything is written to a results folder, it is cleaned of private details. The workspace's path becomes
 `$TASK`, the repository's `$REPO`, the work folder's `$WORK`, and the temporary folder and the system's own

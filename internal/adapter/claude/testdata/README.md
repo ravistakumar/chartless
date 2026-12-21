@@ -7,7 +7,7 @@ real run: no real agent has been run in chartless yet.
 A JSON-lines file cannot hold comments, so this note stands beside them. Where the documentation does not
 settle a shape (the key of a tool call's input, the shape of a tool result), the files use the most likely
 one, and some lines try the other shapes the parser accepts. Compare them with a recorded run in the pilot's
-smoke run (docs/agents.md, "To check in the pilot's smoke run").
+smoke run (docs/adapters.md, "To check in the pilot's smoke run").
 
 | file | what it holds |
 |---|---|

@@ -31,7 +31,7 @@ The latest release, once there is one, and `main`. Fixes go to `main` and into t
   shortcuts is caught ([docs/controls.md](docs/controls.md)).
 - The transcript scan sees what an agent's transcript records. An action that leaves no event there is not
   found by it, so the adapters also limit what an agent can do, as far as each agent's own command line allows.
-  [docs/agents.md](docs/agents.md) says what is enforced and what is only asked for.
+  [docs/adapters.md](docs/adapters.md) says what is enforced and what is only asked for.
 
 **A real agent runs commands as you.** So:
 

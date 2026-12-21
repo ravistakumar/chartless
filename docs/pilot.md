@@ -7,7 +7,7 @@ subscription). Nothing is billed per use: no API key, no paid machine, no model 
 ## What the pilot is for
 
 1. **Check the adapters against real runs.** The adapters are built from the agents' documentation. Several
-   points are not settled by it (see [agents.md](agents.md), "To check in the pilot's smoke run"), above all the
+   points are not settled by it (see [adapters.md](adapters.md), "To check in the pilot's smoke run"), above all the
    isolation: that the agent gets no web tools and no network, reads and writes only its workspace, and loads none
    of the maintainer's own settings, memory, skills or plugins.
 2. **Measure time and plan usage per attempt**, so that the later stages can be sized before they start.
@@ -62,7 +62,7 @@ hand.
 ## The second agent
 
 The Codex adapter is built and tested from documentation too. It needs the maintainer's own ChatGPT plan with
-Codex access and the sign-in step [agents.md](agents.md) describes. It runs only after the Claude Code pilot,
+Codex access and the sign-in step [adapters.md](adapters.md) describes. It runs only after the Claude Code pilot,
 with its own smoke run first.
 
 ## Verdicts

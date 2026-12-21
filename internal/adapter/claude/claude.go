@@ -50,7 +50,7 @@ func (a *adapter) Real() bool { return true }
 
 // Run starts Claude Code headless in the workspace with a fresh, empty configuration folder, the user's
 // sign-in token, the adapter's settings (no web tools, the shell sandbox with no network, no reads
-// outside the workspace) and no MCP servers, and reads its stream-json output. See docs/agents.md.
+// outside the workspace) and no MCP servers, and reads its stream-json output. See docs/adapters.md.
 func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, error) {
 	if err := checkWorkspace(w); err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func (a *adapter) Run(ctx context.Context, w *agent.Workspace) (*agent.Outcome, 
 	if strings.TrimSpace(token) == "" {
 		return nil, errors.New("run `claude setup-token` once and export " + tokenVar +
 			" in the shell that starts chartless: each attempt uses a fresh, empty Claude Code configuration folder, " +
-			"which is signed out (see docs/agents.md)")
+			"which is signed out (see docs/adapters.md)")
 	}
 	if err := checkPrompt(w.Prompt); err != nil {
 		return nil, err
