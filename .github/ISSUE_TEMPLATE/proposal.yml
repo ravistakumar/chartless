@@ -1,0 +1,46 @@
+name: Proposal
+description: Suggest a change to what chartless does or measures (for a new task, use "New task").
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CONTRIBUTING.md asks for an issue before anything larger than a small fix, so that the approach is agreed
+        on first. A change to the verdict, the scans or the scores changes what every published number means, so
+        say plainly when a proposal touches one of them.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to measure or do, and where chartless falls short. The problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How it would work, from the command line or in the results.
+  - type: dropdown
+    id: numbers
+    attributes:
+      label: What it does to published numbers
+      options:
+        - "Nothing: every stored result keeps its meaning"
+        - "It changes the verdict, the scans or the scores"
+        - "It changes a task or a condition"
+        - "I am not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: Fit
+      description: chartless stays small on purpose. These help a proposal land.
+      options:
+        - label: It needs nothing outside the Go standard library.
+        - label: It runs no real agent from a test or from CI.
+        - label: It gives an agent under test nothing more to read, and no way out of its workspace.

@@ -1,0 +1,27 @@
+# chartless
+
+> A benchmark of whether a coding agent can learn AnTT, a proof language that is new to it, from a skill, and how much the skill helps. A Go runner gives an agent one small proof task at a time in a throwaway folder, AnTT's own checker gives the verdict, and control agents and scans keep shortcuts from being scored as solved. v0.1 is not released, and no real agent has run yet.
+
+Set up: `git clone https://github.com/ravistakumar/chartless`, then `make setup` in the clone (macOS or Linux, Go 1.25 or later, a C compiler and linker, network access; it builds AnTT's checker under `work/` and takes minutes). `make controls` then runs seven control agents, which call no model, on all 44 tasks, and `make check` needs no AnTT at all. chartless is a program to build and run, not a package to import; it uses the Go standard library only.
+
+A real agent (Claude Code or Codex) runs only with `--allow-real-agent`, because a run spends the user's own plan: never add that flag unless the user asked for a real run. Every task file carries a canary line; keep task files, their answers and stored results out of prompts and training sets.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/ravistakumar/chartless/main/README.md): what it is, its status, what was measured, the quick start, the commands and their exit statuses
+- [How it works](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/how-it-works.md): the workspace, the library with its proofs removed, the cut, the verdict, platforms and results
+- [Scoring](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/scoring.md): what counts as solved, each score, and how shortcut attempts are found
+- [Tasks](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/tasks.md): the files of a task, how one is checked, and how to add one
+- [Conditions](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/conditions.md): the four conditions and the documents each gives the agent
+- [Control agents](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/controls.md): the seven control agents and what each must score
+- [Adapters](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/adapters.md): how Claude Code and Codex are started and confined, and what a first run must check
+- [Results](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/results.md): the results page
+- [results.json](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/results.json): the same numbers as JSON
+
+## Optional
+
+- [Demo](https://raw.githubusercontent.com/ravistakumar/chartless/main/examples/demo/README.md): four control agents on one task, and what each run shows
+- [Pilot plan](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/pilot.md): the plan for the first runs with a real agent
+- [Licensing](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/licensing.md): what comes from AnTT and how it is marked
+- [Contributing](https://raw.githubusercontent.com/ravistakumar/chartless/main/CONTRIBUTING.md): adding a task, reporting a task problem, changing the program
+- [Changelog](https://raw.githubusercontent.com/ravistakumar/chartless/main/CHANGELOG.md): every change to the tasks, the verdict, the scans and the scores

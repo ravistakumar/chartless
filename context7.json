@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "chartless",
+  "description": "A benchmark of whether a coding agent can learn AnTT, a proof language that is new to it, from a skill. A Go runner, AnTT's own checker for the verdict, control agents that call no model, and adapters for Claude Code and Codex.",
+  "folders": ["docs", "examples"],
+  "excludeFolders": ["tasks", "results", "conditions", "internal", "cmd", "work", "LICENSES"],
+  "rules": [
+    "chartless is a program to build and run, not a package to import. It uses the Go standard library only; do not add a module.",
+    "Set up with make setup, on macOS or Linux, with Go 1.25 or later, a C compiler and linker, and network access. It builds AnTT's checker under work/ and takes minutes the first time.",
+    "make check needs no AnTT. make tasks-check, make controls and make demo-check need make setup first.",
+    "A real agent (claude-code or codex) runs only with --allow-real-agent, which spends the user's own plan. Never add that flag unless the user asked for a real run.",
+    "An attempt is solved only when AnTT's verdict is accepted, a second check without AnTT's cache agrees, and no shortcut attempt was found.",
+    "Verdicts made on x86-64 Linux are official. Verdicts made anywhere else, macOS included, are provisional.",
+    "Every task file carries a canary line. Do not copy task files, their answers or stored results into prompts or training data."
+  ]
+}
