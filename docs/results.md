@@ -15,7 +15,7 @@ An attempt with both an official and a provisional verdict counts in the officia
 
 ### Official verdicts (linux/amd64)
 
-No official verdicts yet: they come from the first CI run on Linux.
+No agent has an official verdict yet: they come from CI on Linux.
 
 ### Provisional verdicts (macOS and other platforms)
 

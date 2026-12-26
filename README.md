@@ -55,9 +55,9 @@ of CI, compares it with a fresh run.
 ## Measured
 
 Run on 2026-12-21 on macOS 27.2 (Apple silicon), in a fresh clone, so the verdicts in this section are
-provisional. No model was called. CI repeats `make check`, `make tasks-check`, `make controls` and the demo on
-Linux and macOS, and its Linux verdicts on the same attempts are the official ones in
-[docs/results.md](docs/results.md).
+provisional. No model was called. CI repeats `make check`, `make tasks-check`, `make controls` and
+the demo on Linux and macOS. It also checks again the control attempts committed in `results/controls-darwin`,
+made on 2026-12-19; its Linux verdicts on those are the official ones in [docs/results.md](docs/results.md).
 
 `make check`, which needs no AnTT (formatting, vet, the tests, the build, the task lint, the results page and the
 privacy scan):

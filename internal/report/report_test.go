@@ -276,7 +276,7 @@ func TestEmpty(t *testing.T) {
 	md, js := generate(t, t.TempDir())
 	text := string(md)
 	for _, line := range []string{
-		"No official verdicts yet: they come from the first CI run on Linux.",
+		"No agent has an official verdict yet: they come from CI on Linux.",
 		"No agent has been run yet.",
 		"No control agent has been run yet.",
 		"No run is stored yet.",

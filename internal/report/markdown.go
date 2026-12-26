@@ -11,7 +11,7 @@ import (
 
 // Lines the page shows in place of a table with no rows.
 const (
-	noOfficial  = "No official verdicts yet: they come from the first CI run on Linux."
+	noOfficial  = "No agent has an official verdict yet: they come from CI on Linux."
 	noAgent     = "No agent has been run yet."
 	allOfficial = "Every attempt has an official verdict, so none is counted here."
 	noControl   = "No control agent has been run yet."
