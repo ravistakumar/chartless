@@ -8,7 +8,9 @@ A real agent (Claude Code or Codex) runs only with `--allow-real-agent`, because
 
 ## Docs
 
-- [README](https://raw.githubusercontent.com/ravistakumar/chartless/main/README.md): what it is, its status, what was measured, the quick start, the commands and their exit statuses
+- [README](https://raw.githubusercontent.com/ravistakumar/chartless/main/README.md): what it is, its status, the quick start, how it works
+- [Commands](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/commands.md): every command, its flags and exit statuses
+- [Measured](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/measured.md): what was run and what was not
 - [How it works](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/how-it-works.md): the workspace, the library with its proofs removed, the cut, the verdict, platforms and results
 - [Scoring](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/scoring.md): what counts as solved, each score, and how shortcut attempts are found
 - [Tasks](https://raw.githubusercontent.com/ravistakumar/chartless/main/docs/tasks.md): the files of a task, how one is checked, and how to add one

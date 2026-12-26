@@ -13,6 +13,8 @@ for macOS and Linux.
 
 ### Added
 
+- **A 34 second film** of the whole flow at the top of a shorter README (`docs/film.gif`,
+  `docs/film.mp4`); the details moved to pages in `docs/`.
 - **`chartless`**, the runner: `prepare`, `tasks`, `run`, `controls`, `verdict`, `report`, `version` and
   `help`. Exit status 0 done, 1 a check failed, 2 called incorrectly, 3 could not tell.
 - **`make setup`**: the pinned Rust toolchain (kept in `work/`, or the runner's own in CI), AnTT's sources at
