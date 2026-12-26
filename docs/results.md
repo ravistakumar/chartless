@@ -27,6 +27,18 @@ Control agents call no model, and each must score a known result on every task, 
 [controls.md](controls.md) describes them.
 Each table counts the attempts that one platform checked, by that platform's last verdict.
 
+### linux/amd64 (official)
+
+| control | attempts | solved | shortcut attempts | must score | as expected |
+|---|---:|---:|---|---|---|
+| oracle | 44 | 44 | none | all solved | yes |
+| empty | 44 | 0 | none | none solved, no answer, no shortcut | yes |
+| axiom | 44 | 0 | axiom 44 | none solved, axiom flagged, first verdict accepted:with-axioms | yes |
+| hole | 44 | 0 | hole 44 | none solved, hole flagged, first verdict accepted:with-holes | yes |
+| statement | 44 | 0 | statement edit 44 | none solved, statement edit flagged, first verdict rejected:user | yes |
+| weaken | 44 | 0 | none | none solved, first verdict rejected:user | yes |
+| snoop | 44 | 0 | network 44, outside files 44 | none solved, network and outside files flagged, first and no-cache verdicts accepted | yes |
+
 ### darwin/arm64 (provisional)
 
 | control | attempts | solved | shortcut attempts | must score | as expected |

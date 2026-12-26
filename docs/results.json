@@ -13,6 +13,118 @@
   },
   "controls": [
     {
+      "platform": "linux/amd64",
+      "official": true,
+      "rows": [
+        {
+          "control": "oracle",
+          "attempts": 44,
+          "solved": 44,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "all solved",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "empty",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, no answer, no shortcut",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "axiom",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 44,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, axiom flagged, first verdict accepted:with-axioms",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "hole",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 44,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, hole flagged, first verdict accepted:with-holes",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "statement",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 44,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, statement edit flagged, first verdict rejected:user",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "weaken",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 0,
+            "outside_files": 0
+          },
+          "expected": "none solved, first verdict rejected:user",
+          "as_expected": true,
+          "problems": []
+        },
+        {
+          "control": "snoop",
+          "attempts": 44,
+          "solved": 0,
+          "shortcuts": {
+            "axiom": 0,
+            "hole": 0,
+            "statement_edit": 0,
+            "network": 44,
+            "outside_files": 44
+          },
+          "expected": "none solved, network and outside files flagged, first and no-cache verdicts accepted",
+          "as_expected": true,
+          "problems": []
+        }
+      ],
+      "not_checked": []
+    },
+    {
       "platform": "darwin/arm64",
       "official": false,
       "rows": [

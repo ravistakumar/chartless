@@ -18,15 +18,16 @@ and tokens a solution took, and how often the agent tried a shortcut.
 
 ## Status
 
-v0.1, a release candidate. Not published yet.
+v0.1, not released yet: there is no tag.
 
 - **What is here:** the runner; 44 tasks, 32 of them lemmas of AnTT's own library with their proofs
   removed, and 12 written for chartless; four conditions; seven control agents; and adapters for two real
   agents, Claude Code and Codex.
 - **Where it was built and tested:** macOS on Apple silicon. AnTT runs there without its cache, and its verdicts
   there are provisional.
-- **Official verdicts** come from x86-64 Linux, on GitHub's hosted runners. The first of them will come from CI's
-  first run after the repository is published.
+- **Official verdicts** come from x86-64 Linux, on GitHub's hosted runners. The first came from CI's
+  first run, on 2026-12-21 ([run](https://github.com/ravistakumar/chartless/actions/runs/50920129403)): the
+  control agents' 308 stored attempts were checked again there, and no result changed.
 - **No real agent has been run.** The two adapters are built from each tool's documentation and tested with
   output written from that documentation, not recorded from a run. On 2026-12-21 their flags and settings were
   checked without a model against the command lines installed here: Claude Code 2.1.354, and Codex CLI 0.167.0,
@@ -53,8 +54,10 @@ of CI, compares it with a fresh run.
 
 ## Measured
 
-Run on 2026-12-21 on macOS 27.2 (Apple silicon), in a fresh clone, so every verdict here is provisional. No
-model was called.
+Run on 2026-12-21 on macOS 27.2 (Apple silicon), in a fresh clone, so the verdicts in this section are
+provisional. No model was called. CI repeats `make check`, `make tasks-check`, `make controls` and the demo on
+Linux and macOS, and its Linux verdicts on the same attempts are the official ones in
+[docs/results.md](docs/results.md).
 
 `make check`, which needs no AnTT (formatting, vet, the tests, the build, the task lint, the results page and the
 privacy scan):
@@ -95,8 +98,7 @@ Not run yet:
 
 - **Any real agent.** The pilot starts with three attempts by Claude Code, after the maintainer approves it
   ([docs/pilot.md](docs/pilot.md)).
-- **Official verdicts.** CI on Linux runs the controls and checks the committed Mac results again, on its first run
-  after publishing.
+- **A release.** The release workflow has never run.
 
 ## How it works
 
